@@ -1,460 +1,352 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShopLedger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ShopLedger - Daily Billing, Stocks, Orders & Earnings</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- EmailJS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-  <!-- Firebase SDK (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <!-- jsPDF for Direct PDF Download -->
+  <!-- jsPDF for Direct PDF File Download -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
-      margin: 0;
-      background: #05080b;
+      background-color: #05080b;
       color: #f3f4f6;
-      min-height: 100vh;
-      padding-bottom: 84px;
+      overflow-x: hidden;
     }
-    .app-shell {
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding: 14px;
+    .welcome-gradient {
+      background: radial-gradient(circle at 50% 0%, #1d4e5c 0%, #0a1419 52%, #05080b 100%);
     }
-    .hidden { display: none !important; }
-
-    /* Auth / Welcome Card */
-    .welcome-bg {
-      min-height: 92vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top, #1b4d5c 0%, #091318 55%, #050709 100%);
-      border-radius: 18px;
-      padding: 16px;
-    }
-    .auth-card {
-      width: 100%;
-      background: #0a1014;
-      border: 1px solid #1b2830;
-      border-radius: 22px;
-      padding: 22px 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    }
-    .app-icon {
-      width: 54px; height: 54px; margin: 0 auto 12px;
-      border-radius: 14px; background: #143642; border: 1px solid #295c6e;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px; font-weight: 700; color: #f6c453;
-    }
-    .center { text-align: center; }
-    .sub { color: #9ca3af; font-size: 13px; line-height: 1.45; margin: 6px 0 14px; }
-    .feat-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
-    .feat-item {
-      background: #10181e; border: 1px solid #1d2932; border-radius: 12px;
-      padding: 10px 12px; font-size: 13px; color: #e5e7eb;
-    }
-
-    /* Inputs & Buttons */
-    input, select {
-      width: 100%;
-      background: #0e151b;
-      color: #f9fafb;
-      border: 1px solid #25333d;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin: 6px 0;
-      font-size: 14px;
-    }
-    input::placeholder { color: #6b7280; }
-    button {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      margin-top: 7px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #e5f3f7;
-      color: #081014;
-    }
-    button:hover { opacity: 0.94; }
-    .btn-dark { background: #162028; color: #f3f4f6; border: 1px solid #293844; }
-    .btn-amber { background: #f5b727; color: #111827; }
-    .btn-green { background: #10b981; color: #052e16; }
-    .btn-red { background: #ef4444; color: #fff; }
-    .btn-link { background: none; color: #60a5fa; padding: 4px 0; text-align: left; font-size: 13px; font-weight: 500; }
-    .btn-sm { width: auto; padding: 7px 11px; margin-top: 0; font-size: 12px; border-radius: 8px; }
-
-    /* Panels & Cards */
-    .header-row {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 12px;
-    }
-    .page-title { font-size: 18px; font-weight: 700; margin: 0; }
-    .muted { color: #9ca3af; font-size: 12px; }
-    .panel {
-      background: #0b1116;
-      border: 1px solid #1b262f;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .hero-sheet {
-      background: linear-gradient(135deg, #b8d8e0 0%, #9ac3ce 100%);
+    .hero-billing-card {
+      background: linear-gradient(135deg, #c6e2e9 0%, #a5cad4 100%);
       color: #091318;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
     }
-    .hero-earning {
-      background: linear-gradient(135deg, #2d5d6b 0%, #14272e 65%, #0b1216 100%);
-      color: #f9fafb;
+    .hero-earning-card {
+      background: linear-gradient(135deg, #2b5a68 0%, #13252c 62%, #0b1115 100%);
       border: 1px solid #2b4e5a;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-box {
-      background: #0e161d;
-      border: 1px solid #1e2b36;
-      border-radius: 12px;
-      padding: 10px;
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .pill-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid #2a3945; background: #121b22; color: #e5e7eb; cursor: pointer;
-      width: auto; margin-top: 0;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    .pill-active { background: #e5f3f7; color: #091318; border-color: #e5f3f7; }
-
-    /* Billing Sheet Rows */
-    .bill-row {
-      display: grid;
-      grid-template-columns: 24px 1.4fr 0.7fr 0.8fr auto;
-      gap: 6px;
-      align-items: center;
-      background: #0e161d;
-      border: 1px solid #1d2933;
-      border-radius: 10px;
-      padding: 6px 8px;
-      margin-top: 6px;
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
-    .bill-row input { margin: 0; padding: 7px 8px; font-size: 12px; }
-    .pay-mini { padding: 6px 8px; font-size: 11px; margin-top: 0; width: auto; border-radius: 7px; }
-    .pay-cash { background: #14532d; color: #bbf7d0; }
-    .pay-online { background: #1e3a8a; color: #bfdbfe; }
-    .pay-active { outline: 2px solid #f5b727; }
-
-    .list-item {
-      background: #0e161d;
-      border: 1px solid #1e2b36;
-      border-radius: 12px;
-      padding: 11px;
-      margin-top: 8px;
-    }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .msg { font-size: 12px; margin-top: 8px; color: #34d399; min-height: 16px; }
-    .err { color: #f87171; }
-
-    /* Bottom Navigation (5 Tabs) */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: #090e12;
-      border-top: 1px solid #1b262f;
-      display: flex;
-      justify-content: space-around;
-      padding: 6px 4px 10px;
-      z-index: 30;
-    }
-    .nav-btn {
-      background: none; color: #9ca3af; width: auto; margin: 0;
-      padding: 5px 8px; border-radius: 12px; font-size: 11px;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-    }
-    .nav-btn.active { background: #5a280e; color: #fdba74; }
   </style>
 </head>
-<body>
-  <div class="app-shell">
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
 
-    <!-- 1. WELCOME / LOGIN / CREATE ACCOUNT SCREEN -->
-    <div id="authScreen" class="welcome-bg">
-      <div class="auth-card">
-        <div class="app-icon">₹</div>
-        <h2 class="center" style="margin:0;">Welcome to ShopLedger</h2>
-        <p class="center sub">
-          Sign in with your Gmail / Google or continue as Guest so your records, stocks, orders, and earnings work smoothly.
-        </p>
+  <!-- GLOBAL TOAST / STATUS BANNER (Replaces browser alert/confirm) -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-auto px-4 py-2.5 rounded-2xl shadow-2xl border text-xs font-semibold tracking-wide transition-all duration-200"></div>
 
-        <div class="feat-list">
-          <div class="feat-item">☁️ Automatic cloud backup with your Gmail (Firebase)</div>
-          <div class="feat-item">📱 Log in on a new phone and get all data back</div>
-          <div class="feat-item">📄 View & download daily PDF records anytime</div>
+  <!-- CONFIRMATION MODAL (Replaces browser confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#0f171e] border border-[#22323f] rounded-3xl p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="confirmDesc" class="text-xs text-slate-400 mt-1.5 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="resolveConfirm(false)" class="py-2.5 px-4 rounded-xl bg-[#18242e] text-slate-200 text-xs font-semibold hover:bg-[#20303d]">Cancel</button>
+        <button id="confirmYesBtn" onclick="resolveConfirm(true)" class="py-2.5 px-4 rounded-xl bg-rose-500 text-white text-xs font-semibold hover:bg-rose-600">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. AUTH & ONBOARDING SCREEN ('Welcome to ShopLedger')
+       ========================================================= -->
+  <div id="authView" class="min-h-screen welcome-gradient flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#090f14]/95 border border-[#1a2832] rounded-[28px] p-6 shadow-2xl">
+      <!-- App Icon -->
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#133642] border border-[#285d6f] flex items-center justify-center shadow-lg mb-4">
+        <div class="relative flex items-center justify-center">
+          <i data-lucide="receipt-text" class="w-7 h-7 text-cyan-200"></i>
+          <span class="absolute -bottom-1 -right-1.5 w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">₹</span>
         </div>
+      </div>
 
-        <button class="btn-amber" onclick="signInWithGoogle()">→ Sign in with Google</button>
-        <button class="btn-dark" onclick="openSignupScreen()">Create Account (Name, Gmail & Password)</button>
-        <button class="btn-dark" onclick="continueAsGuest()">Continue as Guest</button>
+      <h1 class="text-center text-xl font-extrabold text-white tracking-tight">Welcome to ShopLedger</h1>
+      <p class="text-center text-xs text-slate-400 mt-2 leading-relaxed px-1">
+        Sign in with your Gmail / Google account so your records, stocks, orders, and earnings sync automatically across every phone.
+      </p>
 
-        <div style="margin-top:14px; border-top:1px solid #1b2830; padding-top:12px;">
-          <div class="muted" style="margin-bottom:4px;">Login with Email & Password:</div>
-          <input type="email" id="loginEmail" placeholder="Gmail ID" />
-          <input type="password" id="loginPassword" placeholder="Password" />
-          <button onclick="loginWithEmail()">Login</button>
-          <button class="btn-link" onclick="openReset('password')">Forgot Password? Reset via Email OTP</button>
+      <!-- Feature Highlights -->
+      <div class="space-y-2 mt-4">
+        <div class="flex items-center gap-3 bg-[#0f181f] border border-[#1b2a35] rounded-2xl px-3.5 py-2.5 text-xs text-slate-200">
+          <i data-lucide="cloud-check" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+          <span>Automatic cloud backup with your Gmail</span>
         </div>
-
-        <div id="authMsg" class="msg"></div>
-      </div>
-    </div>
-
-    <!-- 2. CREATE ACCOUNT SCREEN -->
-    <div id="signupScreen" class="welcome-bg hidden">
-      <div class="auth-card">
-        <h2 style="margin:0 0 6px;">Create Account</h2>
-        <div class="sub">Enter your name, Gmail, and password to create your ShopLedger account.</div>
-        <input type="text" id="regName" placeholder="Your Name / Shop Name" />
-        <input type="email" id="regEmail" placeholder="Gmail ID" />
-        <input type="password" id="regPassword" placeholder="Create Password (min 6 chars)" />
-        <button class="btn-green" onclick="createAccount()">Create Account</button>
-        <button class="btn-dark" onclick="showAuthScreen()">Back to Login</button>
-        <div id="signupMsg" class="msg"></div>
-      </div>
-    </div>
-
-    <!-- 3. PIN LOCK SCREEN (Only appears when App PIN is set in Settings) -->
-    <div id="pinLockScreen" class="welcome-bg hidden">
-      <div class="auth-card">
-        <h2 class="center" style="margin:0 0 6px;">App PIN Lock</h2>
-        <p id="lockAccountLabel" class="center sub"></p>
-        <input type="password" id="unlockPinInput" maxlength="6" placeholder="Enter 4–6 digit PIN" />
-        <button class="btn-amber" onclick="unlockApp()">Unlock</button>
-        <button class="btn-link" onclick="openReset('pin')">Forgot PIN? Reset via Email OTP</button>
-        <button class="btn-dark" onclick="logoutToAuth()">Switch Account / Logout</button>
-        <div id="pinLockMsg" class="msg"></div>
-      </div>
-    </div>
-
-    <!-- 4. OTP RESET SCREEN (EmailJS: service_au4oqrj, template_et84un5, {{passcode}}) -->
-    <div id="resetScreen" class="welcome-bg hidden">
-      <div class="auth-card">
-        <h2 id="resetTitle" style="margin:0 0 6px;">OTP Verification</h2>
-        <div class="sub">Enter registered Gmail to receive a 6-digit verification code.</div>
-        <input type="email" id="resetEmail" placeholder="Gmail ID" />
-        <button class="btn-amber" onclick="sendOtpCode()">Send Verification Code</button>
-
-        <div id="otpVerifyBox" class="hidden" style="margin-top:10px;">
-          <input type="text" id="otpCodeInput" maxlength="6" placeholder="6-digit code from Gmail" />
-          <input type="password" id="newSecretInput" placeholder="New Password or New PIN" />
-          <button class="btn-green" onclick="verifyAndSaveNewSecret()">Verify & Save</button>
+        <div class="flex items-center gap-3 bg-[#0f181f] border border-[#1b2a35] rounded-2xl px-3.5 py-2.5 text-xs text-slate-200">
+          <i data-lucide="smartphone" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+          <span>Log in on a new phone and get all data back</span>
         </div>
+        <div class="flex items-center gap-3 bg-[#0f181f] border border-[#1b2a35] rounded-2xl px-3.5 py-2.5 text-xs text-slate-200">
+          <i data-lucide="file-text" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+          <span>View & download daily PDF records anytime</span>
+        </div>
+      </div>
 
-        <button class="btn-dark" onclick="closeResetScreen()">Back</button>
-        <div id="resetMsg" class="msg"></div>
+      <!-- Primary Action Buttons -->
+      <div class="mt-5 space-y-2.5">
+        <button onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-2xl bg-[#e3f4f8] text-[#071116] font-bold text-sm flex items-center justify-center gap-2 hover:bg-white transition active:scale-[0.99]">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign in with Google</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openSignupView()" class="py-2.5 px-3 rounded-2xl bg-[#121d26] border border-[#223442] text-slate-100 font-semibold text-xs hover:bg-[#182632] transition">
+            Create Account
+          </button>
+          <button onclick="continueAsGuest()" class="py-2.5 px-3 rounded-2xl bg-[#121d26] border border-[#223442] text-amber-300 font-semibold text-xs hover:bg-[#182632] transition">
+            Continue as Guest
+          </button>
+        </div>
+      </div>
+
+      <!-- Email & Password Login -->
+      <div class="mt-4 pt-4 border-t border-[#18252f]">
+        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Login with Email & Password</div>
+        <div class="space-y-2">
+          <input type="email" id="loginEmailInput" placeholder="Enter Gmail ID" class="w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <input type="password" id="loginPassInput" placeholder="Enter Password" class="w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <button onclick="handleEmailLogin()" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition">
+            Login
+          </button>
+        </div>
+        <button onclick="openOtpReset('password')" class="mt-2.5 text-xs text-cyan-300 hover:underline font-medium">
+          Forgot Password? Reset with Email OTP
+        </button>
       </div>
     </div>
+  </div>
 
-    <!-- 5. MAIN APP SHELL -->
-    <div id="mainApp" class="hidden">
+  <!-- =========================================================
+       2. CREATE ACCOUNT VIEW
+       ========================================================= -->
+  <div id="signupView" class="hidden min-h-screen welcome-gradient flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#090f14]/95 border border-[#1a2832] rounded-[28px] p-6 shadow-2xl">
+      <button onclick="showView('authView')" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white mb-3">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back</span>
+      </button>
+      <h2 class="text-xl font-extrabold text-white">Create Account</h2>
+      <p class="text-xs text-slate-400 mt-1">Set up your ShopLedger profile with your Name, Gmail, and Password.</p>
 
-      <!-- TAB 1: NEW DAY (Daily Billing Sheet) -->
-      <section id="tab-newday">
-        <div class="header-row">
+      <div class="space-y-3 mt-5">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-400 uppercase">Name / Shop Name</label>
+          <input type="text" id="regNameInput" placeholder="e.g. Sharma Photo Studio" class="mt-1 w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-400 uppercase">Gmail Address</label>
+          <input type="email" id="regEmailInput" placeholder="yourname@gmail.com" class="mt-1 w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-400 uppercase">Create Password</label>
+          <input type="password" id="regPassInput" placeholder="Minimum 6 characters" class="mt-1 w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <button onclick="handleCreateAccount()" class="w-full py-3 rounded-2xl bg-emerald-400 text-slate-950 font-bold text-sm hover:bg-emerald-300 transition mt-2">
+          Create Account & Open App
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. APP PIN LOCK VIEW (Only shown when user sets PIN in Settings)
+       ========================================================= -->
+  <div id="pinLockView" class="hidden min-h-screen welcome-gradient flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#090f14]/95 border border-[#1a2832] rounded-[28px] p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center mb-3">
+        <i data-lucide="lock" class="w-6 h-6 text-amber-300"></i>
+      </div>
+      <h2 class="text-lg font-extrabold text-white">App PIN Required</h2>
+      <p id="pinLockAccountText" class="text-xs text-slate-400 mt-1"></p>
+
+      <input type="password" id="pinUnlockInput" maxlength="6" inputmode="numeric" placeholder="Enter 4–6 digit PIN" class="mt-4 w-full text-center tracking-[0.35em] text-lg font-bold bg-[#0d151c] border border-[#20303c] rounded-2xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+
+      <button onclick="verifyAppPin()" class="mt-3 w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-bold text-sm hover:bg-amber-300 transition">
+        Unlock ShopLedger
+      </button>
+
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-[#18252f] text-xs">
+        <button onclick="openOtpReset('pin')" class="text-cyan-300 hover:underline font-medium">Forgot PIN? Reset OTP</button>
+        <button onclick="logoutUser()" class="text-slate-400 hover:text-white">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. OTP VERIFICATION & RESET VIEW (EmailJS)
+       ========================================================= -->
+  <div id="otpResetView" class="hidden min-h-screen welcome-gradient flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#090f14]/95 border border-[#1a2832] rounded-[28px] p-6 shadow-2xl">
+      <button onclick="closeOtpReset()" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white mb-3">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back</span>
+      </button>
+      <h2 id="otpResetTitle" class="text-xl font-extrabold text-white">Reset via Email OTP</h2>
+      <p class="text-xs text-slate-400 mt-1">We will send a 6-digit verification code to your registered Gmail.</p>
+
+      <div class="space-y-3 mt-4">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-400 uppercase">Registered Gmail ID</label>
+          <input type="email" id="otpEmailInput" placeholder="Enter your Gmail" class="mt-1 w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <button id="sendOtpBtn" onclick="sendEmailOtp()" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition">
+          Send 6-Digit Verification Code
+        </button>
+
+        <div id="otpVerifySection" class="hidden space-y-3 pt-3 border-t border-[#18252f]">
           <div>
-            <h2 class="page-title">ShopLedger • New Day</h2>
-            <div id="activeUserBanner" class="muted"></div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase">6-Digit Verification Code</label>
+            <input type="text" id="otpCodeEntry" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="mt-1 w-full tracking-[0.25em] font-bold bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
           </div>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          <div>
+            <label id="otpNewSecretLabel" class="text-[11px] font-semibold text-slate-400 uppercase">New Password</label>
+            <input type="password" id="otpNewSecretEntry" placeholder="Enter new value" class="mt-1 w-full bg-[#0d151c] border border-[#20303c] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+          <button onclick="confirmOtpReset()" class="w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:bg-emerald-300 transition">
+            Verify Code & Save
+          </button>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <div class="hero-sheet">
-          <div class="row-between">
-            <div>
-              <div style="font-size:11px; font-weight:700; letter-spacing:0.5px;">DAILY BILLING SHEET</div>
-              <div id="sheetDateLabel" style="font-size:18px; font-weight:800; margin-top:2px;"></div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:11px; font-weight:700;">Day Total</div>
-              <div id="dayTotalLabel" style="font-size:20px; font-weight:800;">₹0</div>
-            </div>
-          </div>
+  <!-- =========================================================
+       5. MAIN SHOPLEDGER APPLICATION SHELL
+       ========================================================= -->
+  <div id="mainAppView" class="hidden flex-1 w-full max-w-lg mx-auto pb-24">
 
-          <div class="grid-3" style="margin-top:10px; font-size:12px; font-weight:700;">
-            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
-              Cash: <span id="dayCashLabel">₹0</span>
-            </div>
-            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
-              Online: <span id="dayOnlineLabel">₹0</span>
-            </div>
-            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
-              Rows: <span id="dayRowsLabel">0/20</span>
-            </div>
-          </div>
-
-          <div class="grid-3" style="margin-top:10px; gap:6px;">
-            <button class="btn-amber btn-sm" style="width:100%;" onclick="startNewDaySheet()">+ New Day</button>
-            <button class="btn-sm" style="width:100%; background:#1f2937; color:#fff;" onclick="saveDayRecordToPdf()">💾 Save Record</button>
-            <button class="btn-dark btn-sm" style="width:100%;" onclick="switchTab('records')">📁 Records</button>
-          </div>
-          <div id="newDayMsg" class="msg" style="color:#064e3b; font-weight:600;"></div>
+    <!-- ==================== TAB 1: NEW DAY ==================== -->
+    <div id="tabPanel-newday" class="p-4 space-y-3.5">
+      <!-- Top Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base font-extrabold text-white tracking-tight">ShopLedger • New Day</h1>
+          <p id="headerUserSubtitle" class="text-[11px] text-slate-400"></p>
         </div>
+        <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-[#0e161d] border border-[#1d2b36] text-slate-200 hover:bg-[#15212b]" title="Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
 
-        <div class="panel">
-          <div class="row-between">
-            <strong style="font-size:13px;">Billing Items</strong>
-            <button class="btn-dark btn-sm" onclick="addBillingRow()">+ Add Row</button>
+      <!-- Daily Billing Sheet Hero Card -->
+      <div class="hero-billing-card rounded-3xl p-4 shadow-xl">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">DAILY BILLING SHEET</div>
+            <div id="billingSheetDate" class="text-lg font-extrabold mt-0.5">05 Dec 2026</div>
           </div>
-          <div id="billingRowsContainer"></div>
-        </div>
-      </section>
-
-      <!-- TAB 2: RECORDS (Customer / Daily PDF Records) -->
-      <section id="tab-records" class="hidden">
-        <div class="header-row">
-          <h2 class="page-title">Customer Records</h2>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-sm" onclick="startNewDaySheet(); switchTab('newday');">+ New Day</button>
-            <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️</button>
+          <div class="text-right">
+            <div class="text-[11px] font-bold opacity-75">Day Total</div>
+            <div id="billingDayTotal" class="text-2xl font-black leading-tight">₹0</div>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="row-between">
-            <div>
-              <div class="muted">CUSTOMER RECORDS (PDF)</div>
-              <div id="recordsCountLabel" style="font-size:16px; font-weight:700; margin-top:2px;">0 Customer Records</div>
-            </div>
-            <button class="btn-green btn-sm" onclick="downloadAllRecordsPdf()">Download PDF</button>
+        <!-- Cash / Online / Rows Pills -->
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <div class="bg-white/45 backdrop-blur-sm rounded-xl px-2.5 py-1.5 text-[11px] font-bold">
+            Cash: <span id="billingCashTotal">₹0</span>
           </div>
-          <div id="recordsMsg" class="msg"></div>
-        </div>
-
-        <div id="recordsListContainer"></div>
-      </section>
-
-      <!-- TAB 3: STOCKS (Inventory & Products) -->
-      <section id="tab-stocks" class="hidden">
-        <div class="header-row">
-          <h2 class="page-title">Stocks</h2>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
-        </div>
-
-        <div class="panel">
-          <div class="row-between">
-            <div>
-              <div class="muted">STOCKS INVENTORY</div>
-              <div id="stockTotalValue" style="font-size:20px; font-weight:800; color:#f5b727; margin-top:2px;">Total Value: ₹0</div>
-            </div>
-            <button class="btn-sm" onclick="toggleAddStockForm(true)">+ Add Product</button>
+          <div class="bg-white/45 backdrop-blur-sm rounded-xl px-2.5 py-1.5 text-[11px] font-bold">
+            Online: <span id="billingOnlineTotal">₹0</span>
           </div>
-
-          <div class="grid-3" style="margin-top:10px; text-align:center;">
-            <button class="pill-btn pill-active" id="stockFilterAll" onclick="setStockFilter('ALL')">Products: <span id="cntProd">0</span></button>
-            <button class="pill-btn" id="stockFilterLow" onclick="setStockFilter('LOW')">Need to Buy: <span id="cntLow">0</span></button>
-            <button class="pill-btn" id="stockFilterOut" onclick="setStockFilter('OUT')">Out: <span id="cntOut">0</span></button>
-          </div>
-
-          <input type="text" id="stockSearch" oninput="renderStocks()" placeholder="Search product name (e.g. Frame)..." />
-          <div id="stockMsg" class="msg"></div>
-        </div>
-
-        <div id="addStockModalCard" class="panel hidden" style="border-color:#f5b727;">
-          <h3 style="margin:0 0 8px;">Add Product to Stock</h3>
-          <input type="text" id="stockNameInput" placeholder="Product Name (e.g. Frame, Album, Photo Paper)" />
-          <div class="grid-2">
-            <div>
-              <label class="muted">Quantity</label>
-              <input type="number" id="stockQtyInput" value="1" min="0" oninput="updateStockPreview()" />
-            </div>
-            <div>
-              <label class="muted">Unit Price (₹)</label>
-              <input type="number" id="stockPriceInput" placeholder="0" min="0" oninput="updateStockPreview()" />
-            </div>
-          </div>
-          <div class="muted" style="margin:4px 0 8px;">Total Stock Value: <strong id="stockItemTotalPreview">₹0</strong></div>
-          <div class="grid-2">
-            <button class="btn-dark" onclick="toggleAddStockForm(false)">Cancel</button>
-            <button class="btn-green" onclick="saveStockProduct()">Save</button>
+          <div class="bg-white/45 backdrop-blur-sm rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-center">
+            Rows: <span id="billingRowsCount">0/30</span>
           </div>
         </div>
 
-        <div id="stocksListContainer"></div>
-      </section>
-
-      <!-- TAB 4: ORDERS (Pending & Delivered Orders) -->
-      <section id="tab-orders" class="hidden">
-        <div class="header-row">
-          <h2 class="page-title">Order Status</h2>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+        <!-- Action Buttons Row -->
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <button onclick="resetNewDaySheet()" class="py-2.5 px-2 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1 shadow hover:bg-amber-400 active:scale-[0.98]">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>New Day</span>
+          </button>
+          <button onclick="saveDailyRecord()" class="py-2.5 px-2 rounded-2xl bg-[#3d1d24] text-rose-100 font-bold text-xs flex items-center justify-center gap-1 shadow hover:bg-[#4e252e] active:scale-[0.98]">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span>Save Record</span>
+          </button>
+          <button onclick="switchBottomTab('records')" class="py-2.5 px-2 rounded-2xl bg-white/65 text-slate-900 font-bold text-xs flex items-center justify-center gap-1 hover:bg-white/85 active:scale-[0.98]">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+            <span>Records</span>
+          </button>
         </div>
+      </div>
 
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div class="stat-box" style="background:#fef3c7; color:#111827; border-color:#f59e0b;">
-            <div style="font-size:11px; font-weight:700;">TOTAL ORDER PENDING</div>
-            <div id="pendingOrdersAmount" style="font-size:18px; font-weight:800; margin-top:4px;">₹0</div>
-          </div>
-          <div class="stat-box">
-            <div class="muted" style="font-size:11px; font-weight:700;">NO. OF DELIVERED</div>
-            <div id="deliveredOrdersCount" style="font-size:18px; font-weight:800; margin-top:4px;">0</div>
-            <div class="muted" style="font-size:10px;">CLICK TO VIEW</div>
-          </div>
+      <!-- Billing Table Header -->
+      <div class="flex items-center justify-between px-1 pt-1">
+        <div class="grid grid-cols-12 gap-1.5 w-full text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div class="col-span-1">NO.</div>
+          <div class="col-span-4">PRODUCT</div>
+          <div class="col-span-2 text-center">QTY</div>
+          <div class="col-span-2 text-center">PRICE (₹)</div>
+          <div class="col-span-3 text-right pr-1">PAYMENT</div>
         </div>
+      </div>
 
-        <div class="row-between" style="margin-bottom:10px;">
-          <div style="display:flex; gap:6px;">
-            <button class="pill-btn pill-active" id="ordTabPending" onclick="setOrderTab('PENDING')">Pending (<span id="cntPending">0</span>)</button>
-            <button class="pill-btn" id="ordTabDelivered" onclick="setOrderTab('DELIVERED')">Delivered (<span id="cntDelivered">0</span>)</button>
-          </div>
-          <button class="btn-sm" onclick="toggleOrderForm(true)">+ Add Order</button>
+      <!-- Numbered Product Rows -->
+      <div id="billingRowsList" class="space-y-2"></div>
+
+      <!-- Add Row Button -->
+      <button onclick="addBillingRow()" class="w-full py-2.5 rounded-2xl bg-[#0e161d] border border-dashed border-[#273847] text-xs font-semibold text-cyan-300 hover:bg-[#131e28] flex items-center justify-center gap-1.5">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span>Add Row (Up to 30)</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 2: RECORDS ==================== -->
+    <div id="tabPanel-records" class="hidden p-4 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h1 class="text-lg font-extrabold text-white">Customer Records</h1>
+        <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-[#0e161d] border border-[#1d2b36] text-slate-200">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Summary Header Card -->
+      <div class="bg-[#0b1116] border border-[#1b2732] rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">CUSTOMER RECORDS (PDF)</div>
+          <div id="recordsHeaderCount" class="text-base font-extrabold text-white mt-0.5">0 Customer Records</div>
         </div>
-
-        <div id="addOrderCard" class="panel hidden" style="border-color:#f5b727;">
-          <div class="row-between">
-            <strong id="orderDateTitle">NEW ORDER</strong>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-green btn-sm" onclick="saveOrderItem()">💾 Save</button>
-              <button class="btn-dark btn-sm" onclick="toggleOrderForm(false)">✕ Close</button>
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
-            <input type="text" id="orderNameInput" placeholder="Name of Order (Optional)" />
-            <label class="btn-amber btn-sm" style="display:flex; align-items:center; justify-content:center; width:100%; cursor:pointer;">
-              ⬆ Upload Receipt
-              <input type="file" id="orderReceiptFile" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
-            </label>
-          </div>
-          <div id="receiptPreviewName" class="muted"></div>
-          <div class="grid-3">
-            <input type="number" id="orderTotalInput" placeholder="Total (₹)" oninput="updateOrderDuePreview()" />
-            <input type="number" id="orderPayInput" placeholder="Pay (₹)" oninput="updateOrderDuePreview()" />
-            <div class="stat-box" style="margin:6px 0; padding:8px;">
-              <div class="muted" style="font-size:10px;">Due (Auto)</div>
-              <div id="orderDuePreview" style="font-weight:700; color:#fbbf24;">₹0</div>
-            </div>
-          </div>
-          <div id="orderMsg" class="msg"></div>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadAllRecordsPdf()" class="py-2 px-3 rounded-2xl bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 hover:bg-emerald-300">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>All PDF</span>
+          </button>
+          <button onclick="resetNewDaySheet(); switchBottomTab('newday');" class="py-2 px-3 rounded-2xl bg-[#e3f4f8] text-slate-950 font-bold text-xs flex items-center gap-1 hover:bg-white">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>New Day</span>
+          </button>
         </div>
+      </div>
 
-        <div id="ordersListContainer"></div>
-      </section>
+      <!-- Saved Records Container -->
+      <div id="savedRecordsList" class="space-y-2.5"></div>
+    </div>
 
-      <!-- TAB 5: EARNINGS (Total Earning & Breakdown) -->
-      <section id="tab-earnings" class="hidden">
-        <div class="header-row">
-          <h2 class="page-title">Total Earning</h2>
+    <!-- ==================== TAB 3: STOCKS ==================== -->
+    <div id="tab
