@@ -1,618 +1,304 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ShopLedger • Pro Billing, Unlimited Records, Stocks & Orders</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Ledger - Login & PIN</title>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
-    :root {
-      --bg-outer: #03090b;
-      --bg-app: #050f12;
-      --bg-header: #061317;
-      --bg-card: #0a181c;
-      --bg-card-soft: #0e2026;
-      --bg-input: #071317;
-      --border-color: #173038;
-      --border-strong: #234954;
-      --text-main: #f1f7f8;
-      --text-muted: #8ea9b0;
-      --accent-pill: #dff4f7;
-      --accent-pill-text: #061519;
-      --btn-sec-bg: #11252b;
-      --btn-sec-text: #d7eaee;
-      --nav-bg: #071418;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --blue: #38bdf8;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg-outer);
-      color: var(--text-main);
-      min-height: 100vh;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Auth & PIN Lock Screens */
-    .center-screen {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #0d232a 0%, var(--bg-app) 65%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 26px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      text-align: center;
-    }
-
-    .app-icon {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 12px;
-      border-radius: 15px;
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-strong);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 25px;
-    }
-
-    .auth-title { margin: 0; font-size: 24px; font-weight: 700; }
-    .auth-sub { margin: 6px 0 20px; font-size: 13px; color: var(--text-muted); }
-
-    .input-group { text-align: left; margin-bottom: 14px; }
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 11px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--border-strong); }
-
-    .btn {
-      width: 100%;
-      padding: 12px 15px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-google {
-      background: var(--accent-pill);
-      color: var(--accent-pill-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-    }
-
-    .btn-secondary {
-      background: var(--btn-sec-bg);
-      color: var(--btn-sec-text);
-      border-color: var(--border-color);
-      margin-top: 10px;
-    }
-
-    .auth-status {
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--blue);
-      min-height: 18px;
-      word-break: break-word;
-    }
-
-    /* Main Responsive App (Android + Windows) */
-    .app-shell {
-      min-height: 100vh;
-      background: var(--bg-app);
-      padding-bottom: 84px;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg-header);
-      border-bottom: 1px solid var(--border-color);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-name { font-size: 17px; font-weight: 700; }
-    .brand-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14);
-      color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      white-space: nowrap;
-    }
-    .badge.guest {
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--amber);
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .small-btn {
-      background: var(--btn-sec-bg);
-      color: var(--btn-sec-text);
-      border: 1px solid var(--border-color);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .main-content {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* Desktop / Windows Sidebar + Mobile Bottom Nav */
-    @media (min-width: 820px) {
-      .app-shell {
-        display: grid;
-        grid-template-columns: 230px 1fr;
-        grid-template-rows: auto 1fr;
-        padding-bottom: 20px;
-      }
-      .topbar { grid-column: 1 / -1; }
-      .bottom-nav {
-        position: static !important;
-        display: flex !important;
-        flex-direction: column;
-        gap: 8px;
-        padding: 16px 12px;
-        border-top: none !important;
-        border-right: 1px solid var(--border-color);
-        min-height: calc(100vh - 60px);
-      }
-      .nav-btn { text-align: left; padding: 11px 14px; font-size: 14px; }
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .summary-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .summary-label { font-size: 11px; color: var(--text-muted); }
-    .summary-val { font-size: 18px; font-weight: 700; margin-top: 4px; }
-
-    .green { color: var(--green); }
-    .red { color: var(--red); }
-    .blue { color: var(--blue); }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 14px;
-    }
-    .card h3 { margin: 0 0 12px; font-size: 15px; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 520px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .list { display: flex; flex-direction: column; gap: 9px; }
-
-    .row-item {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .row-title { font-size: 14px; font-weight: 600; }
-    .row-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .row-right { display: flex; align-items: center; gap: 8px; }
-
-    .del-btn {
-      background: rgba(239, 68, 68, 0.14);
-      color: var(--red);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-      padding: 14px 0;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--nav-bg);
-      border-top: 1px solid var(--border-color);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px;
-      z-index: 30;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 8px 4px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav-btn.active {
-      background: var(--accent-pill);
-      color: var(--accent-pill-text);
-    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding: 16px; }
+    .box { max-width: 420px; margin: 24px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    h2, h3 { margin-top: 0; }
+    input { width: 100%; padding: 11px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    button { width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 15px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .btn-sec { background: #4b5563; }
+    .btn-sec:hover { background: #374151; }
+    .row { display: flex; gap: 8px; }
+    .link-btn { background: none; color: #2563eb; padding: 6px 0; margin-top: 4px; text-align: left; font-size: 14px; }
+    .link-btn:hover { background: none; text-decoration: underline; }
+    .hidden { display: none; }
+    .msg { margin-top: 10px; font-size: 14px; min-height: 20px; color: #047857; }
+    .err { color: #b91c1c; }
+    .card { border: 1px solid #e5e7eb; padding: 12px; border-radius: 8px; margin-top: 12px; background: #f9fafb; }
   </style>
 </head>
 <body>
 
-  <!-- PIN UNLOCK OVERLAY -->
-  <section id="pinLockView" class="center-screen hidden">
-    <div class="auth-card">
-      <div class="app-icon">🔒</div>
-      <h1 class="auth-title">Enter App PIN</h1>
-      <p class="auth-sub">Apna 4-digit security PIN daalein</p>
-      <div class="input-group">
-        <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px;" />
-      </div>
-      <button id="unlockPinBtn" class="btn btn-google" type="button">Unlock ShopLedger</button>
-      <div id="pinError" class="auth-status" style="color:var(--red);"></div>
+  <!-- 1. LOGIN SCREEN -->
+  <div id="loginBox" class="box">
+    <h2>App Login</h2>
+    <input type="email" id="loginEmail" placeholder="Apni Gmail ID dalein" />
+    <input type="password" id="loginPassword" placeholder="Login Password dalein" />
+    <button onclick="loginUser()">Login</button>
+    <button class="link-btn" onclick="openReset('password')">Password bhool gaye? OTP se reset karein</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <!-- 2. PIN SCREEN (After Login) -->
+  <div id="pinBox" class="box hidden">
+    <h2>App PIN</h2>
+    <p id="activeUserText" style="font-size: 13px; color: #4b5563;"></p>
+    <input type="password" id="pinInput" maxlength="6" placeholder="4 ya 6 digit PIN dalein" />
+    <button onclick="verifyOrSetPin()">PIN Confirm Karein</button>
+    <button class="link-btn" onclick="openReset('pin')">PIN bhool gaye? OTP se reset karein</button>
+    <button class="btn-sec" onclick="logoutUser()">Logout</button>
+    <div id="pinMsg" class="msg"></div>
+  </div>
+
+  <!-- 3. FORGOT PASSWORD / RESET PIN (OTP SCREEN) -->
+  <div id="resetBox" class="box hidden">
+    <h2 id="resetTitle">Reset</h2>
+    <input type="email" id="resetEmail" placeholder="Registered Gmail ID dalein" />
+    <button onclick="sendOtp()">Verification Code (OTP) Bhejein</button>
+
+    <div id="otpStep" class="hidden" style="margin-top: 12px;">
+      <input type="text" id="otpInput" maxlength="6" placeholder="Gmail mein aaya 6-digit code dalein" />
+      <input type="password" id="newSecretInput" placeholder="Naya Password ya Naya PIN dalein" />
+      <button onclick="confirmReset()">Verify & Save Naya Secret</button>
     </div>
-  </section>
 
-  <!-- LOGIN SCREEN -->
-  <section id="loginView" class="center-screen">
-    <div class="auth-card">
-      <div class="app-icon">🧾</div>
-      <h1 class="auth-title">ShopLedger</h1>
-      <p class="auth-sub">Billing • Unlimited Customers • Stocks • Orders • PIN & Backup</p>
+    <button class="btn-sec" onclick="backFromReset()">Wapis Jayein</button>
+    <div id="resetMsg" class="msg"></div>
+  </div>
 
-      <div class="input-group">
-        <label for="shopNameInput">Shop / Full Name (Optional)</label>
-        <input id="shopNameInput" type="text" placeholder="Enter shop or owner name" />
-      </div>
-
-      <button id="googleBtn" class="btn btn-google" type="button">
-        <span style="font-weight:900;color:#2563eb;">G</span>
-        <span>Continue with Google</span>
-      </button>
-
-      <button id="guestBtn" class="btn btn-secondary" type="button">
-        Continue as Guest (Offline)
-      </button>
-
-      <div id="loginStatus" class="auth-status"></div>
+  <!-- 4. DASHBOARD SCREEN -->
+  <div id="dashBox" class="box hidden">
+    <h2>Khata / App Dashboard</h2>
+    <p>Aapka PIN verify ho gaya hai.</p>
+    <div class="card">
+      <h3>Quick Actions</h3>
+      <button class="btn-sec" onclick="openReset('pin')">PIN Badlein (OTP ke saath)</button>
+      <button class="btn-sec" onclick="logoutUser()">Logout</button>
     </div>
-  </section>
+  </div>
 
-  <!-- MAIN APP SCREEN -->
-  <section id="mainView" class="app-shell hidden">
-    <header class="topbar">
-      <div>
-        <div id="topShopTitle" class="brand-name">ShopLedger</div>
-        <div id="topUserSub" class="brand-meta">Signed in</div>
-      </div>
-      <div class="top-actions">
-        <span id="syncStatusBadge" class="badge">Cloud Synced</span>
-        <button id="lockNowBtn" class="small-btn" type="button">🔒 Lock</button>
-        <button id="logoutBtn" class="small-btn" type="button">Logout</button>
-      </div>
-    </header>
+  <script>
+    // --- EMAILJS CONFIG ---
+    const EMAILJS_PUBLIC_KEY = "Rn03Zu8AhpdNpNzUW";
+    const EMAILJS_SERVICE_ID = "service_au4oqrj";
+    const EMAILJS_TEMPLATE_ID = "template_et84un5";
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-target="billing">Billing</button>
-      <button class="nav-btn" data-target="customers">Customers</button>
-      <button class="nav-btn" data-target="stocks">Stocks</button>
-      <button class="nav-btn" data-target="orders">Orders</button>
-      <button class="nav-btn" data-target="settings">Backup/PIN</button>
-    </nav>
-
-    <main class="main-content">
-      <div class="summary-grid">
-        <div class="summary-box">
-          <div class="summary-label">Total Sales</div>
-          <div id="sumSales" class="summary-val green">₹0</div>
-        </div>
-        <div class="summary-box">
-          <div class="summary-label">Total Customer Due</div>
-          <div id="sumDue" class="summary-val red">₹0</div>
-        </div>
-        <div class="summary-box">
-          <div class="summary-label">Customers / Stocks</div>
-          <div id="sumStocks" class="summary-val blue">0 / 0</div>
-        </div>
-      </div>
-
-      <!-- TAB 1: BILLING -->
-      <div id="view-billing" class="tab-panel">
-        <div class="card">
-          <h3>Add Bill / Entry</h3>
-          <div class="grid-2">
-            <input id="billDesc" type="text" placeholder="Bill item / customer" />
-            <input id="billAmt" type="number" placeholder="Amount (₹)" />
-          </div>
-          <div class="grid-2">
-            <select id="billKind">
-              <option value="sale">Sale (In)</option>
-              <option value="expense">Expense (Out)</option>
-            </select>
-            <button id="saveBillBtn" class="btn btn-google" type="button">Add Entry</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Billing History</h3>
-          <div id="billingList" class="list"></div>
-        </div>
-      </div>
-
-      <!-- TAB 2: UNLIMITED CUSTOMERS / DUE -->
-      <div id="view-customers" class="tab-panel hidden">
-        <div class="card">
-          <h3>Add Customer Record (Unlimited Rows)</h3>
-          <div class="grid-2">
-            <input id="custName" type="text" placeholder="Customer name" />
-            <input id="custPhone" type="tel" placeholder="Phone (optional)" />
-          </div>
-          <div class="grid-2">
-            <input id="custAmount" type="number" placeholder="Due amount (₹)" />
-            <input id="custNote" type="text" placeholder="Address / Note (optional)" />
-          </div>
-          <button id="saveCustBtn" class="btn btn-google" type="button">Save Customer Record</button>
-        </div>
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-            <h3 style="margin:0;">All Customers (<span id="custCountLabel">0</span>)</h3>
-            <input id="custSearch" type="text" placeholder="Search customer name or phone..." style="max-width:260px;" />
-          </div>
-          <div id="customersList" class="list"></div>
-        </div>
-      </div>
-
-      <!-- TAB 3: STOCKS -->
-      <div id="view-stocks" class="tab-panel hidden">
-        <div class="card">
-          <h3>Add Stock Item</h3>
-          <div class="grid-2">
-            <input id="itemName" type="text" placeholder="Item name" />
-            <input id="itemQty" type="number" placeholder="Quantity" />
-          </div>
-          <div class="grid-2">
-            <input id="itemRate" type="number" placeholder="Price (₹)" />
-            <button id="saveStockBtn" class="btn btn-google" type="button">Add Stock</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Stocks List</h3>
-          <div id="stocksList" class="list"></div>
-        </div>
-      </div>
-
-      <!-- TAB 4: ORDERS -->
-      <div id="view-orders" class="tab-panel hidden">
-        <div class="card">
-          <h3>Add Order</h3>
-          <div class="grid-2">
-            <input id="orderParty" type="text" placeholder="Customer / Party" />
-            <input id="orderNote" type="text" placeholder="Order item / note" />
-          </div>
-          <div class="grid-2">
-            <select id="orderState">
-              <option value="Pending">Pending</option>
-              <option value="Delivered">Delivered</option>
-            </select>
-            <button id="saveOrderBtn" class="btn btn-google" type="button">Save Order</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Orders List</h3>
-          <div id="ordersList" class="list"></div>
-        </div>
-      </div>
-
-      <!-- TAB 5: DIRECT FILE SAVE & APP PIN LOCK -->
-      <div id="view-settings" class="tab-panel hidden">
-        <div class="card">
-          <h3>🔐 App Security PIN (Synced across Devices)</h3>
-          <p class="row-sub" style="margin-bottom:10px;">Same PIN aapke Android aur Windows dono par kaam karega.</p>
-          <div class="grid-2">
-            <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="New 4-6 digit PIN" />
-            <button id="setPinBtn" class="btn btn-google" type="button">Save / Update PIN</button>
-          </div>
-          <button id="removePinBtn" class="btn btn-secondary" type="button">Remove PIN</button>
-          <div id="pinSettingMsg" class="auth-status"></div>
-        </div>
-
-        <div class="card">
-          <h3>💾 Direct File Save & Restore (Android & Windows)</h3>
-          <p class="row-sub" style="margin-bottom:12px;">Apna poora record seedha phone ya computer ki memory mein file ke roop mein save karein.</p>
-          <div class="grid-2">
-            <button id="exportJsonBtn" class="btn btn-google" type="button">📥 Save Full Backup File (.json)</button>
-            <button id="exportCsvBtn" class="btn btn-secondary" style="margin-top:0;" type="button">📊 Save Customers Excel (.csv)</button>
-          </div>
-          <div style="margin-top:14px;">
-            <label for="importJsonInput" style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;">Restore Backup File (.json):</label>
-            <input id="importJsonInput" type="file" accept=".json" />
-          </div>
-        </div>
-      </div>
-    </main>
-  </section>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    // --- FIREBASE CONFIG (Apni values yahan dalein) ---
     const firebaseConfig = {
-      apiKey: "AIzaSyBYU_XJ0d5WviNN1w81o24SGPEDHGtZtyI",
-      authDomain: "shopledger-2ce4d.firebaseapp.com",
-      projectId: "shopledger-2ce4d",
-      storageBucket: "shopledger-2ce4d.firebasestorage.app",
-      messagingSenderId: "354486065944",
-      appId: "1:354486065944:web:4228413a94d789245edc6d",
-      measurementId: "G-KJ3C3KC0SB"
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-    const byId = (id) => document.getElementById(id);
+    let db = null;
+    let auth = null;
+    try {
+      if (!firebase.apps.length && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        auth = firebase.auth();
+      }
+    } catch (e) {
+      console.warn("Firebase init skipped:", e.message);
+    }
 
-    let activeUser = null;
-    let guestMode = false;
-    let unsubDoc = null;
-    let pinUnlocked = false;
+    // --- APP STATE ---
+    let currentUserEmail = localStorage.getItem("app_user_email") || "";
+    let resetMode = "password"; // "password" ya "pin"
+    let generatedOtp = "";
+    let otpExpiry = 0;
 
-    let state = {
-      shopName: "ShopLedger",
-      appPin: "",
-      bills: [],
-      customers: [],
-      stocks: [],
-      orders: []
-    };
+    function showBox(id) {
+      ["loginBox", "pinBox", "resetBox", "dashBox"].forEach(b => {
+        document.getElementById(b).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
 
-    async function persistState() {
-      localStorage.setItem("shopledger_state_v2", JSON.stringify(state));
-      if (activeUser && !guestMode) {
-        byId("syncStatusBadge").textContent = "Syncing...";
+    function setMsg(elId, text, isErr = false) {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = isErr ? "msg err" : "msg";
+    }
+
+    // --- LOGIN ---
+    async function loginUser() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
+      if (!email || !pass) return setMsg("loginMsg", "Email aur Password dono dalein.", true);
+
+      const savedPass = localStorage.getItem("pass_" + email);
+      if (auth && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
         try {
-          await setDoc(doc(db, "users", activeUser.uid), state, { merge: true });
-          byId("syncStatusBadge").textContent = "Cloud Synced";
-          byId("syncStatusBadge").classList.remove("guest");
+          await auth.signInWithEmailAndPassword(email, pass);
         } catch (err) {
-          byId("syncStatusBadge").textContent = "Sync Pending";
-          byId("syncStatusBadge").classList.add("guest");
+          if (savedPass && savedPass === pass) {
+            // Local fallback allowed
+          } else {
+            return setMsg("loginMsg", "Galat email ya password.", true);
+          }
+        }
+      } else {
+        if (!savedPass) {
+          localStorage.setItem("pass_" + email, pass);
+        } else if (savedPass !== pass) {
+          return setMsg("loginMsg", "Galat password.", true);
         }
       }
-      renderUI();
+
+      currentUserEmail = email;
+      localStorage.setItem("app_user_email", email);
+      openPinScreen();
     }
 
-    function checkPinGate() {
-      if (state.appPin && !pinUnlocked) {
-        byId("mainView").classList.add("hidden");
-        byId("loginView").classList.add("hidden");
-        byId("pinLockView").classList.remove("hidden");
+    function openPinScreen() {
+      document.getElementById("activeUserText").textContent = "User: " + currentUserEmail;
+      document.getElementById("pinInput").value = "";
+      setMsg("pinMsg", "");
+      showBox("pinBox");
+    }
+
+    // --- PIN CHECK / SET ---
+    async function verifyOrSetPin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin.length < 4) return setMsg("pinMsg", "Kam se kam 4 digit ka PIN dalein.", true);
+
+      const savedPin = await getSavedPin(currentUserEmail);
+      if (!savedPin) {
+        await savePin(currentUserEmail, pin);
+        setMsg("pinMsg", "Naya PIN set ho gaya!");
+        setTimeout(() => showBox("dashBox"), 600);
+      } else if (savedPin === pin) {
+        showBox("dashBox");
       } else {
-        byId("pinLockView").classList.add("hidden");
-        byId("mainView").classList.remove("hidden");
+        setMsg("pinMsg", "Galat PIN! Dobara koshish karein.", true);
       }
     }
 
-    function renderUI() {
-      byId("topShopTitle").textContent = state.shopName || "ShopLedger";
+    async function savePin(email, pin) {
+      localStorage.setItem("pin_" + email, pin);
+      if (db) {
+        try {
+          await db.collection("users").doc(email).set({ pin }, { merge: true });
+        } catch (e) {}
+      }
+    }
 
-      const salesTotal = state.bills
-        .filter((x) => x.kind === "sale")
-        .reduce((acc, x) => acc + Number(x.amt || 0), 0);
-      const dueTotal = state.customers
-        .reduce((acc, x) => acc + Number(x.amount || 0), 0);
+    async function getSavedPin(email) {
+      if (db) {
+        try {
+          const doc = await db.collection("users").doc(email).get();
+          if (doc.exists && doc.data().pin) {
+            localStorage.setItem("pin_" + email, doc.data().pin);
+            return doc.data().pin;
+          }
+        } catch (e) {}
+      }
+      return localStorage.getItem("pin_" + email);
+    }
 
-      byId("sumSales").textContent = "₹" + salesTotal;
-      byId("sumDue").textContent = "₹" + dueTotal;
-      byId("sumStocks").textContent = `${state.customers.length} / ${state.stocks.length}`;
-      byId("custCountLabel").textContent = state.customers.length;
+    // --- FORGOT PASSWORD / RESET PIN VIA EMAILJS OTP ---
+    function openReset(mode) {
+      resetMode = mode;
+      document.getElementById("resetTitle").textContent =
+        mode === "pin" ? "App PIN Reset (OTP)" : "Login Password Reset (OTP)";
+      document.getElementById("resetEmail").value = currentUserEmail || "";
+      document.getElementById("otpInput").value = "";
+      document.getElementById("newSecretInput").value = "";
+      document.getElementById("newSecretInput").placeholder =
+        mode === "pin" ? "Naya PIN dalein (4-6 digit)" : "Naya Password dalein";
+      document.getElementById("otpStep").classList.add("hidden");
+      setMsg("resetMsg", "");
+      showBox("resetBox");
+    }
 
-      byId("billingList").innerHTML = state.bills.length
-        ? state.bills.map((b, idx) => `
-            <div class="row-item">
-              <div>
-                <div class="row-title">${b.desc}</div>
-                <div class="row-sub">${b.date} • ${b.kind === "sale" ? "Sale" : "Expense"}</div>
-              </div>
-              <div class="row-right">
-                <strong class="${b.kind === "sale" ? "green" : "red"}">${b.kind === "sale" ? "+" : "-"}₹${b.amt}</strong>
-                <button class="del-btn" onclick="removeEntry('bills', ${idx})">✕</button>
-              </div>
-            </div>
-          `).join("")
-        : `<div class="empty-msg">No billing entries yet.</div>`;
+    function backFromReset() {
+      if (currentUserEmail && resetMode === "pin") {
+        showBox("pinBox");
+      } else {
+        showBox("loginBox");
+      }
+    }
 
-      const query = (byId("custSearch").value || "").toLowerCase().trim();
-      const filteredCustomers = state.customers
-        .map((c, idx) => ({ ...c 
+    async function sendOtp() {
+      const email = document.getElementById("resetEmail").value.trim().toLowerCase();
+      if (!email) return setMsg("resetMsg", "Pehle apni Gmail ID dalein.", true);
+
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiry = Date.now() + 15 * 60 * 1000; // 15 min
+
+      setMsg("resetMsg", "OTP bheja ja raha hai...");
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          email: email,
+          passcode: generatedOtp
+        });
+        document.getElementById("otpStep").classList.remove("hidden");
+        setMsg("resetMsg", "6-digit OTP aapki Gmail par bhej diya gaya hai.");
+      } catch (err) {
+        setMsg("resetMsg", "OTP bhejne mein dikkat aayi. Keys/Internet check karein.", true);
+      }
+    }
+
+    async function confirmReset() {
+      const email = document.getElementById("resetEmail").value.trim().toLowerCase();
+      const enteredOtp = document.getElementById("otpInput").value.trim();
+      const newSecret = document.getElementById("newSecretInput").value.trim();
+
+      if (!enteredOtp || !newSecret) {
+        return setMsg("resetMsg", "OTP aur naya secret dono dalein.", true);
+      }
+      if (Date.now() > otpExpiry) {
+        return setMsg("resetMsg", "OTP expire ho gaya. Dobara OTP bhejein.", true);
+      }
+      if (enteredOtp !== generatedOtp) {
+        return setMsg("resetMsg", "Galat OTP! Sahi 6-digit code dalein.", true);
+      }
+
+      generatedOtp = "";
+
+      if (resetMode === "pin") {
+        if (newSecret.length < 4) return setMsg("resetMsg", "PIN kam se kam 4 digit ka ho.", true);
+        await savePin(email, newSecret);
+        setMsg("resetMsg", "Naya PIN save ho gaya! Ab PIN screen par ja rahe hain...");
+        currentUserEmail = email;
+        localStorage.setItem("app_user_email", email);
+        setTimeout(() => openPinScreen(), 800);
+      } else {
+        if (newSecret.length < 6) return setMsg("resetMsg", "Password kam se kam 6 character ka ho.", true);
+        localStorage.setItem("pass_" + email, newSecret);
+        if (db) {
+          try {
+            await db.collection("users").doc(email).set({ passwordUpdatedAt: Date.now() }, { merge: true });
+          } catch (e) {}
+        }
+        setMsg("resetMsg", "Naya Password save ho gaya! Ab login karein.");
+        document.getElementById("loginEmail").value = email;
+        setTimeout(() => showBox("loginBox"), 800);
+      }
+    }
+
+    function logoutUser() {
+      currentUserEmail = "";
+      localStorage.removeItem("app_user_email");
+      showBox("loginBox");
+    }
+
+    // --- STARTUP ---
+    if (currentUserEmail) {
+      openPinScreen();
+    } else {
+      showBox("loginBox");
+    }
+  </script>
+</body>
+</html>
