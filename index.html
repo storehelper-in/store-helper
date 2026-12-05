@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ShopLedger • Billing, Records, Stocks & Orders</title>
+  <title>ShopLedger • Pro Billing, Unlimited Records, Stocks & Orders</title>
   <style>
     :root {
       --bg-outer: #03090b;
@@ -21,285 +21,283 @@
       --btn-sec-bg: #11252b;
       --btn-sec-text: #d7eaee;
       --nav-bg: #071418;
-      --nav-active-bg: #5c2b0c;
-      --nav-active-text: #ffedd5;
-      --sheet-hero-bg: linear-gradient(135deg, #c6e4ea 0%, #99c7d1 100%);
-      --sheet-hero-text: #06161a;
-      --earn-hero-bg: linear-gradient(135deg, #173c47 0%, #0b1b20 100%);
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    body.day-theme {
-      --bg-outer: #e2e8f0;
-      --bg-app: #f8fafc;
-      --bg-header: #ffffff;
-      --bg-card: #ffffff;
-      --bg-card-soft: #f1f5f9;
-      --bg-input: #f8fafc;
-      --border-color: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent-pill: #0f172a;
-      --accent-pill-text: #ffffff;
-      --btn-sec-bg: #e2e8f0;
-      --btn-sec-text: #0f172a;
-      --nav-bg: #ffffff;
-      --nav-active-bg: #ea580c;
-      --nav-active-text: #ffffff;
-      --sheet-hero-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      --sheet-hero-text: #f8fafc;
-      --earn-hero-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
+      margin: 0;
       background: var(--bg-outer);
       color: var(--text-main);
-      display: flex;
-      justify-content: center;
       min-height: 100vh;
-      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .app-shell {
+    .hidden { display: none !important; }
+
+    /* Auth & PIN Lock Screens */
+    .center-screen {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0d232a 0%, var(--bg-app) 65%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .auth-card {
       width: 100%;
-      max-width: 450px;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .app-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 15px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+    }
+
+    .auth-title { margin: 0; font-size: 24px; font-weight: 700; }
+    .auth-sub { margin: 6px 0 20px; font-size: 13px; color: var(--text-muted); }
+
+    .input-group { text-align: left; margin-bottom: 14px; }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--border-strong); }
+
+    .btn {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-google {
+      background: var(--accent-pill);
+      color: var(--accent-pill-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .btn-secondary {
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      border-color: var(--border-color);
+      margin-top: 10px;
+    }
+
+    .auth-status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--blue);
+      min-height: 18px;
+      word-break: break-word;
+    }
+
+    /* Main Responsive App (Android + Windows) */
+    .app-shell {
       min-height: 100vh;
       background: var(--bg-app);
-      border-left: 1px solid var(--border-color);
-      border-right: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
+      padding-bottom: 84px;
     }
 
-    .top-header {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 20;
       background: var(--bg-header);
       border-bottom: 1px solid var(--border-color);
-      padding: 13px 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name { font-size: 17px; font-weight: 700; }
+    .brand-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      white-space: nowrap;
+    }
+    .badge.guest {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .small-btn {
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .main-content {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Desktop / Windows Sidebar + Mobile Bottom Nav */
+    @media (min-width: 820px) {
+      .app-shell {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        grid-template-rows: auto 1fr;
+        padding-bottom: 20px;
+      }
+      .topbar { grid-column: 1 / -1; }
+      .bottom-nav {
+        position: static !important;
+        display: flex !important;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px 12px;
+        border-top: none !important;
+        border-right: 1px solid var(--border-color);
+        min-height: calc(100vh - 60px);
+      }
+      .nav-btn { text-align: left; padding: 11px 14px; font-size: 14px; }
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .summary-label { font-size: 11px; color: var(--text-muted); }
+    .summary-val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .blue { color: var(--blue); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 15px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .list { display: flex; flex-direction: column; gap: 9px; }
+
+    .row-item {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
+    .row-title { font-size: 14px; font-weight: 600; }
+    .row-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .row-right { display: flex; align-items: center; gap: 8px; }
 
-    .top-title {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .content {
-      flex: 1;
-      padding: 14px 14px 92px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-soft {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 11px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .muted {
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    .tiny-caps {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .pill-btn {
-      background: var(--accent-pill);
-      color: var(--accent-pill-text);
-      border: none;
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .pill-btn:active {
-      transform: scale(0.97);
-    }
-
-    .pill-btn.secondary {
-      background: var(--btn-sec-bg);
-      color: var(--btn-sec-text);
-      border: 1px solid var(--border-color);
-    }
-
-    .pill-btn.amber {
-      background: #f59e0b;
-      color: #111827;
-    }
-
-    .pill-btn.burgundy {
-      background: #5b2333;
-      color: #ffe4e6;
-    }
-
-    .pill-btn.yellow {
-      background: #facc15;
-      color: #111827;
-    }
-
-    .pill-btn.danger {
-      background: #dc2626;
-      color: #ffffff;
-    }
-
-    .pill-btn.success {
-      background: #16a34a;
-      color: #ffffff;
-    }
-
-    .input {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .input:focus {
-      border-color: #38bdf8;
-    }
-
-    .billing-row {
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: 20px 1.45fr 0.65fr 0.85fr auto;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .pay-chip {
-      padding: 6px 7px;
+    .del-btn {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
+      padding: 5px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .empty-msg {
+      text-align: center;
       color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .pay-chip.cash-on {
-      background: #bbf7d0;
-      color: #052e16;
-      border-color: #4ade80;
-    }
-
-    .pay-chip.online-on {
-      background: #dbeafe;
-      color: #1e3a8a;
-      border-color: #60a5fa;
-    }
-
-    .action-btn {
-      padding: 7px 6px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .action-btn.del {
-      color: #ef4444;
-      border-color: rgba(239, 68, 68, 0.35);
+      font-size: 13px;
+      padding: 14px 0;
     }
 
     .bottom-nav {
       position: fixed;
       bottom: 0;
-      width: 100%;
-      max-width: 450px;
+      left: 0;
+      right: 0;
       background: var(--nav-bg);
       border-top: 1px solid var(--border-color);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 7px 6px 11px;
+      padding: 6px;
       z-index: 30;
     }
 
@@ -307,2536 +305,314 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 6px 2px;
-      border-radius: 14px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      background: var(--nav-active-bg);
-      color: var(--nav-active-text);
-      font-weight: 700;
-    }
-
-    .empty-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 28px 18px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge {
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .badge-warn { background: #fef3c7; color: #78350f; }
-    .badge-err { background: #fee2e2; color: #7f1d1d; }
-    .badge-ok { background: #dcfce7; color: #14532d; }
-
-    /* Auth & Lock Screens */
-    .auth-screen {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 18px;
-      background: radial-gradient(circle at top, #173c46 0%, var(--bg-app) 62%);
-    }
-
-    body.day-theme .auth-screen {
-      background: radial-gradient(circle at top, #cbd5e1 0%, var(--bg-app) 62%);
-    }
-
-    .auth-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 24px;
-      padding: 22px 18px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-card-soft);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .seg-btn {
-      border: none;
-      border-radius: 999px;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: var(--accent-pill);
-      color: var(--accent-pill-text);
-    }
-
-    /* Simulated OTP Banner */
-    .otp-banner {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 420px;
-      background: #0f2930;
-      color: #f0f9ff;
-      border: 1.5px solid #38bdf8;
-      border-radius: 16px;
-      padding: 12px 14px;
-      z-index: 90;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f2930;
-      color: #f0f9ff;
-      border: 1px solid #38bdf8;
-      padding: 9px 16px;
-      border-radius: 999px;
+      padding: 8px 4px;
+      border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
-      z-index: 95;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Modal Backdrop */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 70;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 410px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-    }
-
-    /* PIN Keypad */
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin: 10px 0;
-    }
-
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      background: transparent;
-    }
-
-    .pin-dot.filled {
-      background: #38bdf8;
-      border-color: #38bdf8;
-    }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .key-btn {
-      padding: 15px 0;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card-soft);
-      color: var(--text-main);
-      font-size: 20px;
-      font-weight: 700;
       cursor: pointer;
     }
-
-    .key-btn:active {
+    .nav-btn.active {
       background: var(--accent-pill);
       color: var(--accent-pill-text);
     }
   </style>
 </head>
 <body>
-  <div id="app" class="app-shell"></div>
 
-  <script>
-    (function () {
-      const ACCOUNTS_KEY = "shopledger_accounts_v3";
-      const SESSION_KEY = "shopledger_session_v3";
-      const THEME_KEY = "shopledger_theme_v3";
+  <!-- PIN UNLOCK OVERLAY -->
+  <section id="pinLockView" class="center-screen hidden">
+    <div class="auth-card">
+      <div class="app-icon">🔒</div>
+      <h1 class="auth-title">Enter App PIN</h1>
+      <p class="auth-sub">Apna 4-digit security PIN daalein</p>
+      <div class="input-group">
+        <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px;" />
+      </div>
+      <button id="unlockPinBtn" class="btn btn-google" type="button">Unlock ShopLedger</button>
+      <div id="pinError" class="auth-status" style="color:var(--red);"></div>
+    </div>
+  </section>
 
-      function getTodayString() {
-        return new Date().toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric"
-        });
-      }
+  <!-- LOGIN SCREEN -->
+  <section id="loginView" class="center-screen">
+    <div class="auth-card">
+      <div class="app-icon">🧾</div>
+      <h1 class="auth-title">ShopLedger</h1>
+      <p class="auth-sub">Billing • Unlimited Customers • Stocks • Orders • PIN & Backup</p>
 
-      function createDefaultRows(count) {
-        return Array.from({ length: count || 10 }, (_, i) => ({
-          id: i + 1,
-          product: i === 0 ? "Passport Photo" : "",
-          qty: "",
-          price: "",
-          payment: null
-        }));
-      }
+      <div class="input-group">
+        <label for="shopNameInput">Shop / Full Name (Optional)</label>
+        <input id="shopNameInput" type="text" placeholder="Enter shop or owner name" />
+      </div>
 
-      function createEmptyAccountData(profile) {
-        return {
-          id: profile.id,
-          fullName: profile.fullName || "Shop Owner",
-          gmail: profile.gmail || "",
-          phone: profile.phone || "",
-          password: profile.password || "",
-          isGuest: Boolean(profile.isGuest),
-          appPin: "",
-          sheet: {
-            date: getTodayString(),
-            rows: createDefaultRows(10)
-          },
-          records: [],
-          stocks: [],
-          orders: []
-        };
-      }
+      <button id="googleBtn" class="btn btn-google" type="button">
+        <span style="font-weight:900;color:#2563eb;">G</span>
+        <span>Continue with Google</span>
+      </button>
 
-      function loadAccounts() {
+      <button id="guestBtn" class="btn btn-secondary" type="button">
+        Continue as Guest (Offline)
+      </button>
+
+      <div id="loginStatus" class="auth-status"></div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SCREEN -->
+  <section id="mainView" class="app-shell hidden">
+    <header class="topbar">
+      <div>
+        <div id="topShopTitle" class="brand-name">ShopLedger</div>
+        <div id="topUserSub" class="brand-meta">Signed in</div>
+      </div>
+      <div class="top-actions">
+        <span id="syncStatusBadge" class="badge">Cloud Synced</span>
+        <button id="lockNowBtn" class="small-btn" type="button">🔒 Lock</button>
+        <button id="logoutBtn" class="small-btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="billing">Billing</button>
+      <button class="nav-btn" data-target="customers">Customers</button>
+      <button class="nav-btn" data-target="stocks">Stocks</button>
+      <button class="nav-btn" data-target="orders">Orders</button>
+      <button class="nav-btn" data-target="settings">Backup/PIN</button>
+    </nav>
+
+    <main class="main-content">
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-label">Total Sales</div>
+          <div id="sumSales" class="summary-val green">₹0</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">Total Customer Due</div>
+          <div id="sumDue" class="summary-val red">₹0</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">Customers / Stocks</div>
+          <div id="sumStocks" class="summary-val blue">0 / 0</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: BILLING -->
+      <div id="view-billing" class="tab-panel">
+        <div class="card">
+          <h3>Add Bill / Entry</h3>
+          <div class="grid-2">
+            <input id="billDesc" type="text" placeholder="Bill item / customer" />
+            <input id="billAmt" type="number" placeholder="Amount (₹)" />
+          </div>
+          <div class="grid-2">
+            <select id="billKind">
+              <option value="sale">Sale (In)</option>
+              <option value="expense">Expense (Out)</option>
+            </select>
+            <button id="saveBillBtn" class="btn btn-google" type="button">Add Entry</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Billing History</h3>
+          <div id="billingList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: UNLIMITED CUSTOMERS / DUE -->
+      <div id="view-customers" class="tab-panel hidden">
+        <div class="card">
+          <h3>Add Customer Record (Unlimited Rows)</h3>
+          <div class="grid-2">
+            <input id="custName" type="text" placeholder="Customer name" />
+            <input id="custPhone" type="tel" placeholder="Phone (optional)" />
+          </div>
+          <div class="grid-2">
+            <input id="custAmount" type="number" placeholder="Due amount (₹)" />
+            <input id="custNote" type="text" placeholder="Address / Note (optional)" />
+          </div>
+          <button id="saveCustBtn" class="btn btn-google" type="button">Save Customer Record</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;">All Customers (<span id="custCountLabel">0</span>)</h3>
+            <input id="custSearch" type="text" placeholder="Search customer name or phone..." style="max-width:260px;" />
+          </div>
+          <div id="customersList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STOCKS -->
+      <div id="view-stocks" class="tab-panel hidden">
+        <div class="card">
+          <h3>Add Stock Item</h3>
+          <div class="grid-2">
+            <input id="itemName" type="text" placeholder="Item name" />
+            <input id="itemQty" type="number" placeholder="Quantity" />
+          </div>
+          <div class="grid-2">
+            <input id="itemRate" type="number" placeholder="Price (₹)" />
+            <button id="saveStockBtn" class="btn btn-google" type="button">Add Stock</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Stocks List</h3>
+          <div id="stocksList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ORDERS -->
+      <div id="view-orders" class="tab-panel hidden">
+        <div class="card">
+          <h3>Add Order</h3>
+          <div class="grid-2">
+            <input id="orderParty" type="text" placeholder="Customer / Party" />
+            <input id="orderNote" type="text" placeholder="Order item / note" />
+          </div>
+          <div class="grid-2">
+            <select id="orderState">
+              <option value="Pending">Pending</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <button id="saveOrderBtn" class="btn btn-google" type="button">Save Order</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Orders List</h3>
+          <div id="ordersList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: DIRECT FILE SAVE & APP PIN LOCK -->
+      <div id="view-settings" class="tab-panel hidden">
+        <div class="card">
+          <h3>🔐 App Security PIN (Synced across Devices)</h3>
+          <p class="row-sub" style="margin-bottom:10px;">Same PIN aapke Android aur Windows dono par kaam karega.</p>
+          <div class="grid-2">
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="New 4-6 digit PIN" />
+            <button id="setPinBtn" class="btn btn-google" type="button">Save / Update PIN</button>
+          </div>
+          <button id="removePinBtn" class="btn btn-secondary" type="button">Remove PIN</button>
+          <div id="pinSettingMsg" class="auth-status"></div>
+        </div>
+
+        <div class="card">
+          <h3>💾 Direct File Save & Restore (Android & Windows)</h3>
+          <p class="row-sub" style="margin-bottom:12px;">Apna poora record seedha phone ya computer ki memory mein file ke roop mein save karein.</p>
+          <div class="grid-2">
+            <button id="exportJsonBtn" class="btn btn-google" type="button">📥 Save Full Backup File (.json)</button>
+            <button id="exportCsvBtn" class="btn btn-secondary" style="margin-top:0;" type="button">📊 Save Customers Excel (.csv)</button>
+          </div>
+          <div style="margin-top:14px;">
+            <label for="importJsonInput" style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;">Restore Backup File (.json):</label>
+            <input id="importJsonInput" type="file" accept=".json" />
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYU_XJ0d5WviNN1w81o24SGPEDHGtZtyI",
+      authDomain: "shopledger-2ce4d.firebaseapp.com",
+      projectId: "shopledger-2ce4d",
+      storageBucket: "shopledger-2ce4d.firebasestorage.app",
+      messagingSenderId: "354486065944",
+      appId: "1:354486065944:web:4228413a94d789245edc6d",
+      measurementId: "G-KJ3C3KC0SB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    const byId = (id) => document.getElementById(id);
+
+    let activeUser = null;
+    let guestMode = false;
+    let unsubDoc = null;
+    let pinUnlocked = false;
+
+    let state = {
+      shopName: "ShopLedger",
+      appPin: "",
+      bills: [],
+      customers: [],
+      stocks: [],
+      orders: []
+    };
+
+    async function persistState() {
+      localStorage.setItem("shopledger_state_v2", JSON.stringify(state));
+      if (activeUser && !guestMode) {
+        byId("syncStatusBadge").textContent = "Syncing...";
         try {
-          return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {};
-        } catch (e) {
-          return {};
-        }
-      }
-
-      function saveAccounts(accs) {
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
-      }
-
-      function loadSession() {
-        try {
-          return JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function saveSession(sess) {
-        if (sess) localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-        else localStorage.removeItem(SESSION_KEY);
-      }
-
-      let accounts = loadAccounts();
-      let session = loadSession();
-      let theme = localStorage.getItem(THEME_KEY) || "night";
-
-      function applyTheme() {
-        if (theme === "day") document.body.classList.add("day-theme");
-        else document.body.classList.remove("day-theme");
-        localStorage.setItem(THEME_KEY, theme);
-      }
-      applyTheme();
-
-      const state = {
-        authMode: "signin", // "signin" | "create" | "forgot"
-        createStep: "details", // "details" | "verify" | "password"
-        draftProfile: { fullName: "", gmail: "", phone: "" },
-        gmailOtpCode: "",
-        phoneOtpCode: "",
-        gmailOtpInput: "",
-        phoneOtpInput: "",
-        gmailVerified: false,
-        phoneVerified: false,
-        forgotTargetAccId: "",
-        forgotStep: "identify", // "identify" | "otp" | "newpass"
-        forgotOtpCode: "",
-        otpBanner: null, // { title, lines, onAutoFill }
-        pinUnlocked: false,
-        pinEntry: "",
-        activeTab: "newday", // "newday" | "records" | "stocks" | "orders" | "earnings"
-        orderSubTab: "pending", // "pending" | "delivered"
-        showAddOrder: false,
-        orderDraft: { name: "", total: "", pay: "", receiptImg: "" },
-        stockSearch: "",
-        showSettings: false,
-        pinSetupInput: "",
-        modal: null, // { type, payload }
-        toast: ""
-      };
-
-      // Check initial lock state if logged in and PIN is set
-      if (session && session.accountId && accounts[session.accountId]) {
-        const acc = accounts[session.accountId];
-        state.pinUnlocked = !acc.appPin;
-      }
-
-      let toastTimer = null;
-      function notify(msg) {
-        state.toast = msg;
-        render();
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          state.toast = "";
-          render();
-        }, 2800);
-      }
-
-      function showOtpBanner(title, lines, autoFillFn) {
-        state.otpBanner = { title, lines, autoFillFn };
-        render();
-      }
-
-      function getCurrentAccount() {
-        if (!session || !session.accountId) return null;
-        return accounts[session.accountId] || null;
-      }
-
-      function persistAccounts() {
-        saveAccounts(accounts);
-        render();
-      }
-
-      function isValidGmail(email) {
-        const clean = String(email || "").trim().toLowerCase();
-        return /^[a-z0-9._%+-]+@gmail\.com$/.test(clean);
-      }
-
-      function cleanPhone(phone) {
-        const digits = String(phone || "").replace(/\D/g, "");
-        return digits.length >= 10 ? digits.slice(-10) : "";
-      }
-
-      function generate6DigitOtp() {
-        return String(Math.floor(100000 + Math.random() * 900000));
-      }
-
-      function formatINR(num) {
-        const val = Number(num) || 0;
-        return "₹" + val.toLocaleString("en-IN");
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      // ==================== BUILT-IN OFFLINE BINARY PDF 1.4 GENERATOR ====================
-      function sanitizePdfAscii(str) {
-        return String(str || "")
-          .replace(/₹/g, "Rs. ")
-          .replace(/[^\x20-\x7E]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-      }
-
-      function formatPdfRs(num) {
-        const val = Number(num) || 0;
-        return "Rs. " + val.toLocaleString("en-IN");
-      }
-
-      function downloadRealPDF(filename, title, subtitle, lines) {
-        try {
-          const allLines = [];
-          allLines.push({ text: sanitizePdfAscii(title), bold: true, size: 14 });
-          if (subtitle) {
-            allLines.push({ text: sanitizePdfAscii(subtitle), bold: false, size: 9.5 });
-          }
-          allLines.push({
-            text: "==========================================================================",
-            bold: false,
-            size: 9
-          });
-          allLines.push({ text: " ", bold: false, size: 10 });
-
-          (lines || []).forEach((item) => {
-            const isObj = typeof item === "object" && item !== null;
-            const rawText = isObj ? item.text : String(item || "");
-            const isBold = isObj ? Boolean(item.bold) : false;
-            const fontSize = isObj && item.size ? item.size : 10;
-            const clean = sanitizePdfAscii(rawText);
-
-            if (!clean) {
-              allLines.push({ text: " ", bold: false, size: fontSize });
-              return;
-            }
-
-            const maxChars = isBold ? 74 : 82;
-            for (let i = 0; i < clean.length; i += maxChars) {
-              allLines.push({
-                text: clean.slice(i, i + maxChars),
-                bold: isBold,
-                size: fontSize
-              });
-            }
-          });
-
-          const linesPerPage = 46;
-          const pages = [];
-          for (let i = 0; i < allLines.length; i += linesPerPage) {
-            pages.push(allLines.slice(i, i + linesPerPage));
-          }
-          if (pages.length === 0) {
-            pages.push([{ text: "ShopLedger Report", bold: true, size: 12 }]);
-          }
-
-          const objects = [];
-          const addObj = (body) => {
-            objects.push(body);
-            return objects.length;
-          };
-
-          const catalogId = addObj(""); // 1
-          const pagesId = addObj("");   // 2
-          const fontRegId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"); // 3
-          const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"); // 4
-          const pageIds = [];
-
-          pages.forEach((pageEntries, pageIdx) => {
-            let y = 795;
-            let stream = "BT\n";
-            pageEntries.forEach((entry) => {
-              const esc = entry.text
-                .replace(/\\/g, "\\\\")
-                .replace(/\(/g, "\\(")
-                .replace(/\)/g, "\\)");
-              const fontRef = entry.bold ? "/F2" : "/F1";
-              stream += `${fontRef} ${entry.size} Tf\n`;
-              stream += `1 0 0 1 40 ${y} Tm\n`;
-              stream += `(${esc}) Tj\n`;
-              y -= entry.size >= 13 ? 19 : 15;
-            });
-            // Footer
-            stream += `/F1 8 Tf\n1 0 0 1 40 28 Tm\n(ShopLedger Official Document - Page ${pageIdx + 1} of ${pages.length}) Tj\n`;
-            stream += "ET";
-
-            const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-            const pageId = addObj(
-              `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`
-            );
-            pageIds.push(pageId);
-          });
-
-          objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
-          objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => id + " 0 R").join(" ")}] /Count ${pageIds.length} >>`;
-
-          let pdf = "%PDF-1.4\n";
-          const offsets = [0];
-          objects.forEach((obj, idx) => {
-            offsets.push(pdf.length);
-            pdf += `${idx + 1} 0 obj\n${obj}\nendobj\n`;
-          });
-
-          const xrefStart = pdf.length;
-          pdf += `xref\n0 ${objects.length + 1}\n`;
-          pdf += "0000000000 65535 f \n";
-          for (let i = 1; i < offsets.length; i++) {
-            pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-          }
-          pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
-          const bytes = new Uint8Array(pdf.length);
-          for (let i = 0; i < pdf.length; i++) {
-            bytes[i] = pdf.charCodeAt(i) & 0xff;
-          }
-
-          const blob = new Blob([bytes], { type: "application/pdf" });
-          const cleanName = filename.endsWith(".pdf") ? filename : filename + ".pdf";
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = cleanName;
-          link.style.display = "none";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 3000);
-          notify(`Downloaded ${cleanName} to Files!`);
+          await setDoc(doc(db, "users", activeUser.uid), state, { merge: true });
+          byId("syncStatusBadge").textContent = "Cloud Synced";
+          byId("syncStatusBadge").classList.remove("guest");
         } catch (err) {
-          console.error(err);
-          notify("Could not generate PDF. Please try again.");
+          byId("syncStatusBadge").textContent = "Sync Pending";
+          byId("syncStatusBadge").classList.add("guest");
         }
       }
+      renderUI();
+    }
 
-      // ==================== RENDER ENGINE ====================
-      function render() {
-        const root = document.getElementById("app");
-        const acc = getCurrentAccount();
-
-        let html = "";
-
-        // Simulated OTP Banner
-        if (state.otpBanner) {
-          html += `
-            <div class="otp-banner">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📩 ${escapeHtml(state.otpBanner.title)}</span>
-                <button type="button" id="btnCloseOtpBanner" style="background:none;border:none;color:#cbd5e1;font-size:14px;cursor:pointer;">✕</button>
-              </div>
-              <div style="font-size:12px;line-height:1.45;">
-                ${state.otpBanner.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}
-              </div>
-              ${
-                state.otpBanner.autoFillFn
-                  ? `<div style="display:flex;justify-content:flex-end;">
-                      <button type="button" id="btnAutoFillOtp" class="pill-btn" style="padding:6px 12px;font-size:11px;">⚡ Auto-Fill OTP</button>
-                    </div>`
-                  : ""
-              }
-            </div>
-          `;
-        }
-
-        // Toast
-        if (state.toast) {
-          html += `<div class="toast">${escapeHtml(state.toast)}</div>`;
-        }
-
-        // 1. NOT LOGGED IN -> AUTH SCREEN
-        if (!acc) {
-          html += renderAuthScreen();
-          root.innerHTML = html;
-          bindAuthEvents();
-          return;
-        }
-
-        // 2. LOGGED IN BUT 4-DIGIT PIN LOCKED
-        if (acc.appPin && !state.pinUnlocked) {
-          html += renderPinLockScreen(acc);
-          root.innerHTML = html;
-          bindPinLockEvents(acc);
-          return;
-        }
-
-        // 3. MAIN DASHBOARD
-        const titles = {
-          newday: "ShopLedger • New Day",
-          records: "Customer Records",
-          stocks: "Stocks",
-          orders: "Order Status",
-          earnings: "Total Earning"
-        };
-
-        html += `
-          <header class="top-header">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <div class="top-title">${titles[state.activeTab]}</div>
-              ${acc.isGuest ? `<span class="badge badge-warn">Guest</span>` : ""}
-            </div>
-            <button type="button" id="btnOpenSettings" class="icon-btn" title="Settings">⚙️</button>
-          </header>
-
-          <main class="content">
-            ${state.activeTab === "newday" ? renderNewDayTab(acc) : ""}
-            ${state.activeTab === "records" ? renderRecordsTab(acc) : ""}
-            ${state.activeTab === "stocks" ? renderStocksTab(acc) : ""}
-            ${state.activeTab === "orders" ? renderOrdersTab(acc) : ""}
-            ${state.activeTab === "earnings" ? renderEarningsTab(acc) : ""}
-          </main>
-
-          <nav class="bottom-nav">
-            <button type="button" class="nav-btn ${state.activeTab === "newday" ? "active" : ""}" data-tab="newday">
-              <span style="font-size:17px;">🧾</span>
-              <span>New Day</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "records" ? "active" : ""}" data-tab="records">
-              <span style="font-size:17px;">📄</span>
-              <span>Records</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "stocks" ? "active" : ""}" data-tab="stocks">
-              <span style="font-size:17px;">📦</span>
-              <span>Stocks</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "orders" ? "active" : ""}" data-tab="orders">
-              <span style="font-size:17px;">🚚</span>
-              <span>Orders</span>
-            </button>
-            <button type="button" class="nav-btn ${state.activeTab === "earnings" ? "active" : ""}" data-tab="earnings">
-              <span style="font-size:17px;">💰</span>
-              <span>Earnings</span>
-            </button>
-          </nav>
-        `;
-
-        // Settings Modal
-        if (state.showSettings) {
-          html += renderSettingsModal(acc);
-        }
-
-        // Dynamic Modals (View / Edit Record, Edit Stock, View / Edit Order)
-        if (state.modal) {
-          html += renderDynamicModal(acc);
-        }
-
-        root.innerHTML = html;
-        bindAppEvents(acc);
+    function checkPinGate() {
+      if (state.appPin && !pinUnlocked) {
+        byId("mainView").classList.add("hidden");
+        byId("loginView").classList.add("hidden");
+        byId("pinLockView").classList.remove("hidden");
+      } else {
+        byId("pinLockView").classList.add("hidden");
+        byId("mainView").classList.remove("hidden");
       }
+    }
 
-      // ==================== AUTH SCREEN ====================
-      function renderAuthScreen() {
-        let bodyHtml = "";
+    function renderUI() {
+      byId("topShopTitle").textContent = state.shopName || "ShopLedger";
 
-        if (state.authMode === "signin") {
-          bodyHtml = `
-            <form id="formSignIn" style="display:flex;flex-direction:column;gap:11px;">
+      const salesTotal = state.bills
+        .filter((x) => x.kind === "sale")
+        .reduce((acc, x) => acc + Number(x.amt || 0), 0);
+      const dueTotal = state.customers
+        .reduce((acc, x) => acc + Number(x.amount || 0), 0);
+
+      byId("sumSales").textContent = "₹" + salesTotal;
+      byId("sumDue").textContent = "₹" + dueTotal;
+      byId("sumStocks").textContent = `${state.customers.length} / ${state.stocks.length}`;
+      byId("custCountLabel").textContent = state.customers.length;
+
+      byId("billingList").innerHTML = state.bills.length
+        ? state.bills.map((b, idx) => `
+            <div class="row-item">
               <div>
-                <div class="muted" style="margin-bottom:4px;">Gmail or 10-Digit Phone Number</div>
-                <input class="input" id="inpSignInId" type="text" placeholder="name@gmail.com or 9876543210" required />
+                <div class="row-title">${b.desc}</div>
+                <div class="row-sub">${b.date} • ${b.kind === "sale" ? "Sale" : "Expense"}</div>
               </div>
-              <div>
-                <div class="muted" style="margin-bottom:4px;">App Password</div>
-                <input class="input" id="inpSignInPass" type="password" placeholder="Enter your password" required />
-              </div>
-              <button type="submit" class="pill-btn" style="padding:12px;margin-top:2px;">Sign In to ShopLedger</button>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
-                <button type="button" id="btnGoForgot" style="background:none;border:none;color:#38bdf8;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">Forgot Password?</button>
-                <span class="muted" style="font-size:11px;">Cloud & Local Sync Ready</span>
-              </div>
-            </form>
-          `;
-        } else if (state.authMode === "create") {
-          if (state.createStep === "details") {
-            bodyHtml = `
-              <form id="formCreateDetails" style="display:flex;flex-direction:column;gap:10px;">
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Full Name</div>
-                  <input class="input" id="inpCreateName" type="text" value="${escapeHtml(state.draftProfile.fullName)}" placeholder="Enter your full name" required />
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Gmail Address (@gmail.com)</div>
-                  <input class="input" id="inpCreateGmail" type="email" value="${escapeHtml(state.draftProfile.gmail)}" placeholder="yourname@gmail.com" required />
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Phone Number (10 Digits)</div>
-                  <input class="input" id="inpCreatePhone" type="tel" value="${escapeHtml(state.draftProfile.phone)}" placeholder="9876543210" required />
-                </div>
-                <button type="submit" class="pill-btn" style="padding:12px;margin-top:4px;">Send Verification Codes (Gmail & Phone)</button>
-              </form>
-            `;
-          } else if (state.createStep === "verify") {
-            bodyHtml = `
-              <div style="display:flex;flex-direction:column;gap:11px;">
-                <div class="card-soft" style="font-size:12px;line-height:1.45;">
-                  <div><b>Gmail:</b> ${escapeHtml(state.draftProfile.gmail)} ${state.gmailVerified ? '<span class="badge badge-ok">Verified</span>' : ""}</div>
-                  <div style="margin-top:4px;"><b>Phone:</b> +91 ${escapeHtml(state.draftProfile.phone)} ${state.phoneVerified ? '<span class="badge badge-ok">Verified</span>' : ""}</div>
-                </div>
-
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Gmail 6-Digit Verification Code</div>
-                  <div style="display:flex;gap:8px;">
-                    <input class="input" id="inpGmailOtp" type="text" maxlength="6" value="${escapeHtml(state.gmailOtpInput)}" placeholder="6-digit Gmail OTP" ${state.gmailVerified ? "disabled" : ""} />
-                    <button type="button" id="btnVerifyGmailOtp" class="pill-btn ${state.gmailVerified ? "success" : "secondary"}" ${state.gmailVerified ? "disabled" : ""}>
-                      ${state.gmailVerified ? "✓ Done" : "Verify"}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Phone 6-Digit Verification Code</div>
-                  <div style="display:flex;gap:8px;">
-                    <input class="input" id="inpPhoneOtp" type="text" maxlength="6" value="${escapeHtml(state.phoneOtpInput)}" placeholder="6-digit Phone OTP" ${state.phoneVerified ? "disabled" : ""} />
-                    <button type="button" id="btnVerifyPhoneOtp" class="pill-btn ${state.phoneVerified ? "success" : "secondary"}" ${state.phoneVerified ? "disabled" : ""}>
-                      ${state.phoneVerified ? "✓ Done" : "Verify"}
-                    </button>
-                  </div>
-                </div>
-
-                <div class="grid-2" style="margin-top:4px;">
-                  <button type="button" id="btnBackCreateDetails" class="pill-btn secondary">← Edit Details</button>
-                  <button type="button" id="btnProceedSetPass" class="pill-btn">Continue →</button>
-                </div>
-              </div>
-            `;
-          } else if (state.createStep === "password") {
-            bodyHtml = `
-              <form id="formCreatePassword" style="display:flex;flex-direction:column;gap:10px;">
-                <div class="badge badge-ok" style="align-self:flex-start;">✓ Gmail & Phone Verified</div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Set App Password (min 4 chars)</div>
-                  <input class="input" id="inpNewAccPass" type="password" placeholder="Create app password" required />
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Confirm App Password</div>
-                  <input class="input" id="inpConfirmAccPass" type="password" placeholder="Re-enter password" required />
-                </div>
-                <button type="submit" class="pill-btn" style="padding:12px;margin-top:4px;">Create Account & Open App</button>
-              </form>
-            `;
-          }
-        } else if (state.authMode === "forgot") {
-          if (state.forgotStep === "identify") {
-            bodyHtml = `
-              <form id="formForgotIdentify" style="display:flex;flex-direction:column;gap:10px;">
-                <div style="font-size:15px;font-weight:700;">Reset Forgotten Password</div>
-                <div class="muted">Enter your registered Gmail or 10-digit Phone Number to receive an OTP.</div>
-                <input class="input" id="inpForgotId" type="text" placeholder="Registered Gmail or Phone Number" required />
-                <div class="grid-2">
-                  <button type="button" id="btnCancelForgot" class="pill-btn secondary">Back</button>
-                  <button type="submit" class="pill-btn">Send OTP</button>
-                </div>
-              </form>
-            `;
-          } else if (state.forgotStep === "otp") {
-            bodyHtml = `
-              <form id="formForgotOtp" style="display:flex;flex-direction:column;gap:10px;">
-                <div style="font-size:15px;font-weight:700;">Verify Reset OTP</div>
-                <div class="muted">Enter the 6-digit OTP sent to your registered Gmail & Phone.</div>
-                <input class="input" id="inpForgotOtp" type="text" maxlength="6" placeholder="Enter 6-digit OTP" required />
-                <div class="grid-2">
-                  <button type="button" id="btnCancelForgot" class="pill-btn secondary">Cancel</button>
-                  <button type="submit" class="pill-btn">Verify OTP</button>
-                </div>
-              </form>
-            `;
-          } else if (state.forgotStep === "newpass") {
-            bodyHtml = `
-              <form id="formForgotNewPass" style="display:flex;flex-direction:column;gap:10px;">
-                <div style="font-size:15px;font-weight:700;">Set New Password</div>
-                <input class="input" id="inpResetPass1" type="password" placeholder="New password (min 4 chars)" required />
-                <input class="input" id="inpResetPass2" type="password" placeholder="Confirm new password" required />
-                <button type="submit" class="pill-btn" style="padding:12px;">Update Password & Sign In</button>
-              </form>
-            `;
-          }
-        }
-
-        return `
-          <div class="auth-screen">
-            <div class="auth-card">
-              <div style="text-align:center;">
-                <div style="width:54px;height:54px;border-radius:16px;background:#0e2a32;border:1px solid #255764;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:8px;">🧾</div>
-                <h1 style="font-size:22px;font-weight:800;">ShopLedger</h1>
-                <p class="muted" style="margin-top:3px;">Daily Billing • Customer Records • Stocks • Orders</p>
-              </div>
-
-              ${
-                state.authMode !== "forgot"
-                  ? `<div class="segmented">
-                      <button type="button" id="tabSignIn" class="seg-btn ${state.authMode === "signin" ? "active" : ""}">Sign In</button>
-                      <button type="button" id="tabCreateAcc" class="seg-btn ${state.authMode === "create" ? "active" : ""}">Create Account</button>
-                    </div>`
-                  : ""
-              }
-
-              ${bodyHtml}
-
-              <div style="border-top:1px solid var(--border-color);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-                <button type="button" id="btnGuestLogin" class="pill-btn secondary" style="width:100%;padding:11px;">
-                  👤 Continue as Guest
-                </button>
+              <div class="row-right">
+                <strong class="${b.kind === "sale" ? "green" : "red"}">${b.kind === "sale" ? "+" : "-"}₹${b.amt}</strong>
+                <button class="del-btn" onclick="removeEntry('bills', ${idx})">✕</button>
               </div>
             </div>
-          </div>
-        `;
-      }
-
-      // ==================== 4-DIGIT PIN LOCK SCREEN ====================
-      function renderPinLockScreen(acc) {
-        const dots = [0, 1, 2, 3]
-          .map((idx) => `<div class="pin-dot ${state.pinEntry.length > idx ? "filled" : ""}"></div>`)
-          .join("");
-
-        const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "⌫"];
-
-        return `
-          <div class="auth-screen">
-            <div class="auth-card" style="text-align:center;">
-              <div style="font-size:32px;">🔒</div>
-              <h2 style="font-size:20px;font-weight:800;">App Locked</h2>
-              <p class="muted">Enter 4-digit PIN for <b>${escapeHtml(acc.fullName)}</b></p>
-              <div class="pin-dots">${dots}</div>
-              <div class="keypad">
-                ${keys
-                  .map(
-                    (k) =>
-                      `<button type="button" class="key-btn" data-pin-key="${k}" style="${k === "Clear" ? "font-size:14px;" : ""}">${k}</button>`
-                  )
-                  .join("")}
-              </div>
-              <button type="button" id="btnPinLogout" style="background:none;border:none;color:var(--text-muted);font-size:12px;margin-top:6px;cursor:pointer;text-decoration:underline;">
-                Switch Account / Logout
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // ==================== TAB 1: NEW DAY (DIRECT PRICE, NO QTY MULTIPLY) ====================
-      function renderNewDayTab(acc) {
-        let cash = 0;
-        let online = 0;
-        let activeRows = 0;
-
-        acc.sheet.rows.forEach((r) => {
-          const p = parseFloat(r.price);
-          const amt = !isNaN(p) && p > 0 ? p : 0;
-          if (amt > 0 || (r.qty && String(r.qty).trim() !== "") || (r.product && r.product.trim() !== "")) {
-            activeRows++;
-          }
-          if (r.payment === "Cash") cash += amt;
-          if (r.payment === "Online") online += amt;
-        });
-
-        const dayTotal = cash + online;
-
-        const rowsHtml = acc.sheet.rows
-          .map(
-            (r) => `
-            <div class="billing-row">
-              <span class="muted" style="font-weight:700;text-align:center;">${r.id}</span>
-              <input class="input" style="padding:7px 8px;font-size:13px;" data-row-id="${r.id}" data-field="product" value="${escapeHtml(r.product)}" placeholder="Product" />
-              <input class="input" style="padding:7px 6px;font-size:13px;" type="number" data-row-id="${r.id}" data-field="qty" value="${escapeHtml(r.qty)}" placeholder="Qty" />
-              <input class="input" style="padding:7px 6px;font-size:13px;" type="number" data-row-id="${r.id}" data-field="price" value="${escapeHtml(r.price)}" placeholder="₹0" />
-              <div style="display:flex;gap:4px;">
-                <button type="button" class="pay-chip ${r.payment === "Cash" ? "cash-on" : ""}" data-pay-id="${r.id}" data-pay-type="Cash">Cash</button>
-                <button type="button" class="pay-chip ${r.payment === "Online" ? "online-on" : ""}" data-pay-id="${r.id}" data-pay-type="Online">Online</button>
-              </div>
-            </div>
-          `
-          )
-          .join("");
-
-        return `
-          <div style="background:var(--sheet-hero-bg);color:var(--sheet-hero-text);border-radius:20px;padding:15px;box-shadow:var(--shadow-card);">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <div>
-                <div style="font-size:10px;font-weight:800;letter-spacing:0.7px;opacity:0.8;">DAILY BILLING SHEET</div>
-                <div style="font-size:21px;font-weight:800;margin-top:2px;">${escapeHtml(acc.sheet.date)}</div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:11px;font-weight:700;opacity:0.8;">Day Total</div>
-                <div style="font-size:23px;font-weight:800;">${formatINR(dayTotal)}</div>
-              </div>
-            </div>
-
-            <div class="grid-3" style="margin-top:11px;">
-              <div style="background:rgba(255,255,255,0.22);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;">
-                Cash: ${formatINR(cash)}
-              </div>
-              <div style="background:rgba(255,255,255,0.22);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;">
-                Online: ${formatINR(online)}
-              </div>
-              <div style="background:rgba(255,255,255,0.22);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;">
-                Rows: ${activeRows}/${acc.sheet.rows.length}
-              </div>
-            </div>
-
-            <div class="grid-3" style="margin-top:11px;">
-              <button type="button" id="btnStartNewDay" class="pill-btn amber">+ New Day</button>
-              <button type="button" id="btnSaveRecord" class="pill-btn burgundy">💾 Save Record</button>
-              <button type="button" id="btnDownloadSheetPdf" class="pill-btn secondary" style="background:rgba(255,255,255,0.85);color:#06161a;border:none;">📄 Sheet PDF</button>
-            </div>
-          </div>
-
-          <div class="card" style="padding:10px;display:flex;flex-direction:column;gap:7px;">
-            <div style="display:grid;grid-template-columns:20px 1.45fr 0.65fr 0.85fr 92px;gap:5px;padding:2px 6px;">
-              <span class="tiny-caps">NO.</span>
-              <span class="tiny-caps">PRODUCT</span>
-              <span class="tiny-caps">QTY</span>
-              <span class="tiny-caps">PRICE (₹)</span>
-              <span class="tiny-caps">PAYMENT</span>
-            </div>
-            ${rowsHtml}
-            <button type="button" id="btnAddMoreRows" class="pill-btn secondary" style="margin-top:4px;width:100%;">+ Add 5 More Rows</button>
-          </div>
-        `;
-      }
-
-      // ==================== TAB 2: RECORDS ====================
-      function renderRecordsTab(acc) {
-        const listHtml =
-          acc.records.length === 0
-            ? `
-            <div class="empty-box">
-              <div style="width:52px;height:52px;border-radius:14px;background:var(--bg-card-soft);display:flex;align-items:center;justify-content:center;font-size:24px;">📄</div>
-              <h3 style="font-size:17px;font-weight:800;">0 Customer Records</h3>
-              <p class="muted" style="max-width:270px;line-height:1.4;">Tap + New Day to open the daily customer billing sheet, or save a day record to create your first PDF.</p>
-              <button type="button" class="pill-btn" data-nav-tab="newday">+ New Day</button>
-            </div>
-          `
-            : acc.records
-                .map(
-                  (rec) => `
-            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                <div>
-                  <div style="font-size:16px;font-weight:800;">📄 ${escapeHtml(rec.date)}</div>
-                  <div class="muted" style="margin-top:2px;">${rec.items.length} items • Cash: ${formatINR(rec.cash)} • Online: ${formatINR(rec.online)}</div>
-                </div>
-                <div style="font-size:18px;font-weight:800;color:#22c55e;">${formatINR(rec.total)}</div>
-              </div>
-              <div class="grid-4" style="border-top:1px solid var(--border-color);padding-top:9px;">
-                <button type="button" class="action-btn" data-view-rec="${rec.id}">👁️ View</button>
-                <button type="button" class="action-btn" data-edit-rec="${rec.id}">✏️ Edit</button>
-                <button type="button" class="action-btn" data-pdf-rec="${rec.id}">📄 PDF</button>
-                <button type="button" class="action-btn del" data-del-rec="${rec.id}">🗑️ Delete</button>
-              </div>
-            </div>
-          `
-                )
-                .join("");
-
-        return `
-          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <div class="tiny-caps">CUSTOMER RECORDS (PDF)</div>
-                <div style="font-size:18px;font-weight:800;margin-top:2px;">${acc.records.length} Customer Records</div>
-              </div>
-              <button type="button" class="pill-btn" data-nav-tab="newday">+ New Day</button>
-            </div>
-            ${
-              acc.records.length > 0
-                ? `<button type="button" id="btnAllRecordsPdf" class="pill-btn secondary" style="width:100%;">⬇️ Download All Records PDF (${acc.records.length})</button>`
-                : ""
-            }
-          </div>
-          ${listHtml}
-        `;
-      }
-
-      // ==================== TAB 3: STOCKS ====================
-      function renderStocksTab(acc) {
-        const totalValue = acc.stocks.reduce((s, item) => s + (Number(item.qty) || 0) * (Number(item.unitPrice) || 0), 0);
-        const needToBuy = acc.stocks.filter((item) => item.qty > 0 && item.qty <= 2).length;
-        const outCount = acc.stocks.filter((item) => item.qty <= 0).length;
-
-        const filtered = acc.stocks.filter((item) =>
-          item.name.toLowerCase().includes(state.stockSearch.trim().toLowerCase())
-        );
-
-        const listHtml =
-          filtered.length === 0
-            ? `
-            <div class="empty-box">
-              <div style="font-size:30px;">📦</div>
-              <h3 style="font-size:17px;font-weight:800;">No Products in Stock</h3>
-              <p class="muted" style="max-width:270px;line-height:1.4;">Add items like Frame, Album, or Photo Paper with unit price and quantity.</p>
-              <button type="button" id="btnEmptyAddStock" class="pill-btn">+ Add Product</button>
-            </div>
-          `
-            : filtered
-                .map(
-                  (item) => `
-            <div class="card" style="display:flex;flex-direction:column;gap:9px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div>
-                  <div style="font-size:15px;font-weight:800;">${escapeHtml(item.name)}</div>
-                  <div class="muted">Qty: <b>${item.qty}</b> × Unit: ${formatINR(item.unitPrice)}</div>
-                </div>
-                <div style="text-align:right;">
-                  <div style="font-size:16px;font-weight:800;">${formatINR(item.qty * item.unitPrice)}</div>
-                  ${
-                    item.qty <= 0
-                      ? `<span class="badge badge-err">Out</span>`
-                      : item.qty <= 2
-                      ? `<span class="badge badge-warn">Need to Buy</span>`
-                      : `<span class="badge badge-ok">In Stock</span>`
-                  }
-                </div>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-color);padding-top:8px;gap:6px;">
-                <div style="display:flex;gap:6px;align-items:center;">
-                  <button type="button" class="action-btn" style="padding:6px 10px;" data-stock-dec="${item.id}">-1</button>
-                  <button type="button" class="action-btn" style="padding:6px 10px;" data-stock-inc="${item.id}">+1</button>
-                </div>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="action-btn" style="padding:6px 10px;" data-edit-stock="${item.id}">✏️ Edit</button>
-                  <button type="button" class="action-btn" style="padding:6px 10px;" data-pdf-stock="${item.id}">📄 PDF</button>
-                  <button type="button" class="action-btn del" style="padding:6px 10px;" data-del-stock="${item.id}">🗑️</button>
-                </div>
-              </div>
-            </div>
-          `
-                )
-                .join("");
-
-        return `
-          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <div class="tiny-caps">STOCKS INVENTORY</div>
-                <div style="font-size:20px;font-weight:800;margin-top:2px;">Total Value: ${formatINR(totalValue)}</div>
-              </div>
-              <button type="button" id="btnOpenAddStock" class="pill-btn">+ Add Product</button>
-            </div>
-
-            <div class="grid-3">
-              <div class="card-soft" style="padding:7px 8px;text-align:center;font-size:11px;font-weight:700;">Products: ${acc.stocks.length}</div>
-              <div class="badge badge-warn" style="display:flex;align-items:center;justify-content:center;font-size:11px;">Need to Buy: ${needToBuy}</div>
-              <div class="badge badge-err" style="display:flex;align-items:center;justify-content:center;font-size:11px;">Out: ${outCount}</div>
-            </div>
-
-            ${
-              acc.stocks.length > 0
-                ? `<button type="button" id="btnAllStocksPdf" class="pill-btn secondary" style="width:100%;">⬇️ Download Stocks PDF (${acc.stocks.length} Items)</button>`
-                : ""
-            }
-
-            <input class="input" id="inpStockSearch" type="text" placeholder="🔍 Search product name (e.g. Frame)..." value="${escapeHtml(state.stockSearch)}" />
-          </div>
-          ${listHtml}
-        `;
-      }
-
-      // ==================== TAB 4: ORDERS ====================
-      function renderOrdersTab(acc) {
-        const pending = acc.orders.filter((o) => o.status === "pending");
-        const delivered = acc.orders.filter((o) => o.status === "delivered");
-        const pendingDue = pending.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.pay) || 0)), 0);
-        const deliveredTotal = delivered.reduce((s, o) => s + (Number(o.total) || 0), 0);
-
-        const activeList = state.orderSubTab === "pending" ? pending : delivered;
-
-        const addFormHtml = state.showAddOrder
-          ? `
-          <form id="formAddOrder" class="card" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="tiny-caps">NEW ORDER (${escapeHtml(getTodayString())})</div>
-              <button type="submit" class="pill-btn" style="padding:7px 14px;">💾 Save</button>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input class="input" id="inpOrderName" type="text" value="${escapeHtml(state.orderDraft.name)}" placeholder="Name of Order (Optional)" />
-              <label class="pill-btn yellow" style="cursor:pointer;white-space:nowrap;">
-                ↑ Upload
-                <input id="inpOrderFile" type="file" accept="image/*" style="display:none;" />
-              </label>
-            </div>
-            ${
-              state.orderDraft.receiptImg
-                ? `<div style="display:flex;align-items:center;gap:8px;">
-                    <img src="${state.orderDraft.receiptImg}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border-color);" />
-                    <span class="muted">Receipt attached</span>
-                  </div>`
-                : ""
-            }
-            <div class="grid-3">
-              <input class="input" id="inpOrderTotal" type="number" value="${escapeHtml(state.orderDraft.total)}" placeholder="Total (₹)" required />
-              <input class="input" id="inpOrderPay" type="number" value="${escapeHtml(state.orderDraft.pay)}" placeholder="Pay (₹)" />
-              <div class="card-soft" style="padding:7px 10px;display:flex;flex-direction:column;justify-content:center;">
-                <span class="tiny-caps">Due (Auto)</span>
-                <b id="lblOrderDueAuto" style="color:#22c55e;font-size:14px;">${formatINR(
-                  Math.max(0, (parseFloat(state.orderDraft.total) || 0) - (parseFloat(state.orderDraft.pay) || 0))
-                )}</b>
-              </div>
-            </div>
-          </form>
-        `
-          : "";
-
-        const ordersListHtml =
-          activeList.length === 0
-            ? `
-            <div class="empty-box">
-              <div style="font-size:30px;">🚚</div>
-              <h3 style="font-size:17px;font-weight:800;">${state.orderSubTab === "pending" ? "No Pending Orders" : "No Delivered Orders"}</h3>
-              <p class="muted" style="max-width:270px;line-height:1.4;">
-                ${
-                  state.orderSubTab === "pending"
-                    ? 'Tap "+ Add Order" to create a new pending order with receipt photo.'
-                    : "Completed orders marked as delivered will appear here."
-                }
-              </p>
-            </div>
-          `
-            : activeList
-                .map((ord) => {
-                  const due = Math.max(0, (Number(ord.total) || 0) - (Number(ord.pay) || 0));
-                  return `
-                <div class="card" style="display:flex;flex-direction:column;gap:9px;">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                    <div>
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:15px;font-weight:800;">${escapeHtml(ord.name)}</span>
-                        <span class="badge ${ord.status === "delivered" ? "badge-ok" : "badge-warn"}">${ord.status === "delivered" ? "Delivered" : "Pending"}</span>
-                      </div>
-                      <div class="muted" style="margin-top:3px;">${escapeHtml(ord.date)} • Total: <b>${formatINR(ord.total)}</b> • Paid: ${formatINR(ord.pay)}</div>
-                      ${ord.status === "pending" ? `<div style="font-size:12px;font-weight:700;color:#f59e0b;margin-top:2px;">Due: ${formatINR(due)}</div>` : ""}
-                    </div>
-                    ${
-                      ord.status === "pending"
-                        ? `<button type="button" class="pill-btn success" style="padding:7px 11px;font-size:11px;" data-deliver-ord="${ord.id}">✓ Deliver</button>`
-                        : `<div style="font-size:16px;font-weight:800;color:#22c55e;">${formatINR(ord.total)}</div>`
-                    }
-                  </div>
-
-                  <div class="grid-4" style="border-top:1px solid var(--border-color);padding-top:9px;">
-                    <button type="button" class="action-btn" data-view-ord="${ord.id}">👁️ View</button>
-                    <button type="button" class="action-btn" data-edit-ord="${ord.id}">✏️ Edit</button>
-                    <button type="button" class="action-btn" data-pdf-ord="${ord.id}">📄 PDF</button>
-                    <button type="button" class="action-btn del" data-del-ord="${ord.id}">🗑️ Delete</button>
-                  </div>
-                </div>
-              `;
-                })
-                .join("");
-
-        return `
-          <div class="grid-2">
-            <div id="cardPendingBox" style="background:#fef9e7;border:2px solid #f59e0b;border-radius:18px;padding:13px;cursor:pointer;">
-              <div style="font-size:10px;font-weight:800;color:#b45309;">TOTAL ORDER PENDING</div>
-              <div style="font-size:20px;font-weight:800;color:#78350f;margin-top:4px;">${formatINR(pendingDue)}</div>
-              <div style="font-size:10px;font-weight:600;color:#92400e;margin-top:2px;">${pending.length} pending</div>
-            </div>
-            <div id="cardDeliveredBox" class="card" style="padding:13px;cursor:pointer;">
-              <div class="tiny-caps">NO. OF DELIVERED</div>
-              <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px;">
-                <span style="font-size:21px;font-weight:800;">${delivered.length}</span>
-                <span style="font-size:10px;font-weight:800;color:#22c55e;text-decoration:underline;">CLICK TO VIEW</span>
-              </div>
-              <div class="muted" style="font-size:10px;margin-top:2px;">Total: ${formatINR(deliveredTotal)}</div>
-            </div>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div class="segmented" style="flex:1;">
-              <button type="button" id="subTabPending" class="seg-btn ${state.orderSubTab === "pending" ? "active" : ""}">Pending (${pending.length})</button>
-              <button type="button" id="subTabDelivered" class="seg-btn ${state.orderSubTab === "delivered" ? "active" : ""}">Delivered (${delivered.length})</button>
-            </div>
-            <button type="button" id="btnToggleAddOrder" class="pill-btn" style="padding:11px 14px;">${state.showAddOrder ? "✕ Close" : "+ Add Order"}</button>
-          </div>
-
-          ${
-            acc.orders.length > 0
-              ? `<div class="grid-2">
-                  <button type="button" id="btnActiveOrdersPdf" class="pill-btn secondary" style="width:100%;">
-                    ⬇️ ${state.orderSubTab === "pending" ? `Pending PDF (${pending.length})` : `Delivered PDF (${delivered.length})`}
-                  </button>
-                  <button type="button" id="btnAllOrdersPdf" class="pill-btn secondary" style="width:100%;">
-                    ⬇️ All Orders PDF (${acc.orders.length})
-                  </button>
-                </div>`
-              : ""
-          }
-
-          ${addFormHtml}
-          ${ordersListHtml}
-        `;
-      }
-
-      // ==================== TAB 5: EARNINGS ====================
-      function renderEarningsTab(acc) {
-        const recTotal = acc.records.reduce((s, r) => s + (Number(r.total) || 0), 0);
-        const recCash = acc.records.reduce((s, r) => s + (Number(r.cash) || 0), 0);
-        const recOnline = acc.records.reduce((s, r) => s + (Number(r.online) || 0), 0);
-
-        const pending = acc.orders.filter((o) => o.status === "pending");
-        const delivered = acc.orders.filter((o) => o.status === "delivered");
-        const delivTotal = delivered.reduce((s, o) => s + (Number(o.total) || 0), 0);
-        const pendingDue = pending.reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.pay) || 0)), 0);
-
-        const grandTotal = recTotal + delivTotal;
-
-        return `
-          <div style="background:var(--earn-hero-bg);color:#f8fafc;border-radius:20px;padding:18px;box-shadow:var(--shadow-card);">
-            <div style="font-size:11px;font-weight:800;letter-spacing:0.6px;opacity:0.85;">💰 TOTAL EARNING</div>
-            <div style="font-size:32px;font-weight:800;margin-top:6px;">${formatINR(grandTotal)}</div>
-            <div style="font-size:12px;opacity:0.85;margin-top:6px;">
-              Customer Records (${formatINR(recTotal)}) + Delivered Orders (${formatINR(delivTotal)})
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="muted">Customer Records</div>
-              <div style="font-size:20px;font-weight:800;color:#22c55e;margin-top:4px;">${formatINR(recTotal)}</div>
-              <div class="muted" style="margin-top:4px;">${acc.records.length} saved PDFs</div>
-            </div>
-            <div class="card">
-              <div class="muted">Delivered Orders</div>
-              <div style="font-size:20px;font-weight:800;color:#22c55e;margin-top:4px;">${formatINR(delivTotal)}</div>
-              <div class="muted" style="margin-top:4px;">${delivered.length} delivered</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="tiny-caps" style="margin-bottom:9px;">PAYMENT & PENDING BREAKDOWN</div>
-            <div class="grid-3">
-              <div style="background:#dcfce7;color:#14532d;border-radius:12px;padding:10px;">
-                <div style="font-size:11px;font-weight:700;">Cash (Records)</div>
-                <div style="font-size:16px;font-weight:800;margin-top:3px;">${formatINR(recCash)}</div>
-              </div>
-              <div style="background:#dbeafe;color:#1e3a8a;border-radius:12px;padding:10px;">
-                <div style="font-size:11px;font-weight:700;">Online (Records)</div>
-                <div style="font-size:16px;font-weight:800;margin-top:3px;">${formatINR(recOnline)}</div>
-              </div>
-              <div style="background:#fef3c7;color:#78350f;border-radius:12px;padding:10px;">
-                <div style="font-size:11px;font-weight:700;">Pending Due</div>
-                <div style="font-size:16px;font-weight:800;margin-top:3px;">${formatINR(pendingDue)}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="tiny-caps" style="margin-bottom:6px;">CUSTOMER RECORDS (${acc.records.length})</div>
-            <div class="muted">${acc.records.length === 0 ? "No saved Customer Record PDFs yet." : `${acc.records.length} daily records saved.`}</div>
-          </div>
-
-          <div class="card">
-            <div class="tiny-caps" style="margin-bottom:6px;">DELIVERED ORDERS (${delivered.length})</div>
-            <div class="muted">${delivered.length === 0 ? "No delivered orders yet." : `${delivered.length} orders delivered.`}</div>
-          </div>
-        `;
-      }
-
-      // ==================== SETTINGS MODAL ====================
-      function renderSettingsModal(acc) {
-        return `
-          <div class="modal-backdrop" id="settingsBackdrop">
-            <div class="modal-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <h3 style="font-size:18px;font-weight:800;">⚙️ Settings</h3>
-                <button type="button" id="btnCloseSettings" class="icon-btn">✕</button>
-              </div>
-
-              <div class="card-soft">
-                <div class="tiny-caps">ACCOUNT</div>
-                <div style="font-size:15px;font-weight:800;margin-top:3px;">${escapeHtml(acc.fullName)}</div>
-                <div class="muted" style="margin-top:2px;">
-                  ${acc.isGuest ? "Guest Mode (Local Storage)" : `${escapeHtml(acc.gmail)} • +91 ${escapeHtml(acc.phone)}`}
-                </div>
-              </div>
-
-              <div class="card-soft" style="display:flex;flex-direction:column;gap:8px;">
-                <div class="tiny-caps">APP THEME</div>
-                <div class="grid-2">
-                  <button type="button" id="btnThemeNight" class="pill-btn ${theme === "night" ? "" : "secondary"}">🌙 Night (Black)</button>
-                  <button type="button" id="btnThemeDay" class="pill-btn ${theme === "day" ? "" : "secondary"}">☀️ Day (White)</button>
-                </div>
-              </div>
-
-              <div class="card-soft" style="display:flex;flex-direction:column;gap:8px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div class="tiny-caps">4-DIGIT APP LOCK PIN</div>
-                  <span class="badge ${acc.appPin ? "badge-ok" : "badge-warn"}">${acc.appPin ? "PIN Active" : "Not Set"}</span>
-                </div>
-                <div style="display:flex;gap:8px;">
-                  <input class="input" id="inpSettingsPin" type="password" inputmode="numeric" maxlength="4" value="${escapeHtml(state.pinSetupInput)}" placeholder="Enter 4-digit PIN" />
-                  <button type="button" id="btnSavePin" class="pill-btn">Save PIN</button>
-                </div>
-                ${
-                  acc.appPin
-                    ? `<button type="button" id="btnRemovePin" class="pill-btn secondary" style="width:100%;font-size:12px;">Remove App Lock PIN</button>`
-                    : ""
-                }
-              </div>
-
-              <button type="button" id="btnLogout" class="pill-btn danger" style="width:100%;padding:12px;">
-                🚪 Logout
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // ==================== DYNAMIC MODALS ====================
-      function renderDynamicModal(acc) {
-        const m = state.modal;
-        if (!m) return "";
-
-        if (m.type === "view_rec") {
-          const rec = acc.records.find((r) => r.id === m.id);
-          if (!rec) return "";
-          return `
-            <div class="modal-backdrop" id="dynBackdrop">
-              <div class="modal-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <h3 style="font-size:17px;font-weight:800;">📄 Record • ${escapeHtml(rec.date)}</h3>
-                  <button type="button" id="btnCloseDynModal" class="icon-btn">✕</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;">
-                  ${rec.items
-                    .map(
-                      (it, idx) => `
-                    <div class="card-soft" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;">
-                      <div>
-                        <div style="font-size:13px;font-weight:700;">${idx + 1}. ${escapeHtml(it.product || "Item")}</div>
-                        <div class="muted">Qty: ${escapeHtml(it.qty || "-")} • ${escapeHtml(it.payment || "-")}</div>
-                      </div>
-                      <div style="font-weight:800;">${formatINR(it.price || 0)}</div>
-                    </div>
-                  `
-                    )
-                    .join("")}
-                </div>
-                <div class="card-soft" style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
-                  <span>Cash: ${formatINR(rec.cash)}</span>
-                  <span>Online: ${formatINR(rec.online)}</span>
-                  <span>Total: ${formatINR(rec.total)}</span>
-                </div>
-                <div class="grid-2">
-                  <button type="button" class="pill-btn secondary" data-pdf-rec="${rec.id}">📄 Download PDF</button>
-                  <button type="button" id="btnCloseDynModal2" class="pill-btn">Close</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
-        if (m.type === "edit_rec") {
-          const rec = acc.records.find((r) => r.id === m.id);
-          if (!rec) return "";
-          return `
-            <div class="modal-backdrop" id="dynBackdrop">
-              <form id="formEditRec" class="modal-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <h3 style="font-size:17px;font-weight:800;">✏️ Edit Customer Record</h3>
-                  <button type="button" id="btnCloseDynModal" class="icon-btn">✕</button>
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Date</div>
-                  <input class="input" id="inpEditRecDate" type="text" value="${escapeHtml(rec.date)}" required />
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                  ${rec.items
-                    .map(
-                      (it, idx) => `
-                    <div class="card-soft" style="display:flex;flex-direction:column;gap:6px;">
-                      <div class="grid-3">
-                        <input class="input" style="padding:7px;" data-edit-item-idx="${idx}" data-edit-field="product" value="${escapeHtml(it.product)}" placeholder="Product" />
-                        <input class="input" style="padding:7px;" type="number" data-edit-item-idx="${idx}" data-edit-field="qty" value="${escapeHtml(it.qty)}" placeholder="Qty" />
-                        <input class="input" style="padding:7px;" type="number" data-edit-item-idx="${idx}" data-edit-field="price" value="${escapeHtml(it.price)}" placeholder="Price ₹" />
-                      </div>
-                      <select class="input" style="padding:7px;" data-edit-item-idx="${idx}" data-edit-field="payment">
-                        <option value="Cash" ${it.payment === "Cash" ? "selected" : ""}>Cash</option>
-                        <option value="Online" ${it.payment === "Online" ? "selected" : ""}>Online</option>
-                      </select>
-                    </div>
-                  `
-                    )
-                    .join("")}
-                </div>
-                <div class="grid-2">
-                  <button type="button" id="btnCloseDynModal2" class="pill-btn secondary">Cancel</button>
-                  <button type="submit" class="pill-btn">Save Changes</button>
-                </div>
-              </form>
-            </div>
-          `;
-        }
-
-        if (m.type === "add_stock" || m.type === "edit_stock") {
-          const item = m.type === "edit_stock" ? acc.stocks.find((s) => s.id === m.id) : null;
-          return `
-            <div class="modal-backdrop" id="dynBackdrop">
-              <form id="formStockModal" class="modal-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <h3 style="font-size:17px;font-weight:800;">${item ? "✏️ Edit Product" : "📦 Add Product to Stock"}</h3>
-                  <button type="button" id="btnCloseDynModal" class="icon-btn">✕</button>
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Product Name</div>
-                  <input class="input" id="inpModalStockName" type="text" value="${escapeHtml(item ? item.name : "")}" placeholder="e.g. Frame, Album, Photo Paper" required />
-                </div>
-                <div class="grid-2">
-                  <div>
-                    <div class="muted" style="margin-bottom:4px;">Quantity</div>
-                    <input class="input" id="inpModalStockQty" type="number" value="${item ? item.qty : 1}" required />
-                  </div>
-                  <div>
-                    <div class="muted" style="margin-bottom:4px;">Unit Price (₹)</div>
-                    <input class="input" id="inpModalStockPrice" type="number" value="${item ? item.unitPrice : ""}" placeholder="₹" required />
-                  </div>
-                </div>
-                <div class="grid-2">
-                  <button type="button" id="btnCloseDynModal2" class="pill-btn secondary">Cancel</button>
-                  <button type="submit" class="pill-btn">Save Product</button>
-                </div>
-              </form>
-            </div>
-          `;
-        }
-
-        if (m.type === "view_ord") {
-          const ord = acc.orders.find((o) => o.id === m.id);
-          if (!ord) return "";
-          const due = Math.max(0, (Number(ord.total) || 0) - (Number(ord.pay) || 0));
-          return `
-            <div class="modal-backdrop" id="dynBackdrop">
-              <div class="modal-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <h3 style="font-size:17px;font-weight:800;">🚚 ${escapeHtml(ord.name)}</h3>
-                  <button type="button" id="btnCloseDynModal" class="icon-btn">✕</button>
-                </div>
-                <div class="card-soft" style="display:flex;flex-direction:column;gap:4px;font-size:13px;">
-                  <div><b>Status:</b> ${ord.status.toUpperCase()}</div>
-                  <div><b>Date:</b> ${escapeHtml(ord.date)}</div>
-                  <div><b>Total:</b> ${formatINR(ord.total)} • <b>Paid:</b> ${formatINR(ord.pay)} • <b>Due:</b> ${formatINR(due)}</div>
-                </div>
-                ${
-                  ord.receiptImg
-                    ? `<img src="${ord.receiptImg}" style="width:100%;max-height:230px;object-fit:contain;border-radius:12px;background:#000;" />`
-                    : `<div class="muted" style="text-align:center;">No receipt photo attached.</div>`
-                }
-                <div class="grid-2">
-                  <button type="button" class="pill-btn secondary" data-pdf-ord="${ord.id}">📄 Download PDF</button>
-                  <button type="button" id="btnCloseDynModal2" class="pill-btn">Close</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
-        if (m.type === "edit_ord") {
-          const ord = acc.orders.find((o) => o.id === m.id);
-          if (!ord) return "";
-          return `
-            <div class="modal-backdrop" id="dynBackdrop">
-              <form id="formEditOrd" class="modal-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <h3 style="font-size:17px;font-weight:800;">✏️ Edit Order</h3>
-                  <button type="button" id="btnCloseDynModal" class="icon-btn">✕</button>
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Order Name</div>
-                  <input class="input" id="inpEditOrdName" type="text" value="${escapeHtml(ord.name)}" required />
-                </div>
-                <div class="grid-2">
-                  <div>
-                    <div class="muted" style="margin-bottom:4px;">Total (₹)</div>
-                    <input class="input" id="inpEditOrdTotal" type="number" value="${ord.total}" required />
-                  </div>
-                  <div>
-                    <div class="muted" style="margin-bottom:4px;">Paid (₹)</div>
-                    <input class="input" id="inpEditOrdPay" type="number" value="${ord.pay}" required />
-                  </div>
-                </div>
-                <div>
-                  <div class="muted" style="margin-bottom:4px;">Status</div>
-                  <select class="input" id="inpEditOrdStatus">
-                    <option value="pending" ${ord.status === "pending" ? "selected" : ""}>Pending</option>
-                    <option value="delivered" ${ord.status === "delivered" ? "selected" : ""}>Delivered</option>
-                  </select>
-                </div>
-                <div class="grid-2">
-                  <button type="button" id="btnCloseDynModal2" class="pill-btn secondary">Cancel</button>
-                  <button type="submit" class="pill-btn">Save Order</button>
-                </div>
-              </form>
-            </div>
-          `;
-        }
-
-        return "";
-      }
-
-      // ==================== EVENT BINDINGS ====================
-      function byId(id) {
-        return document.getElementById(id);
-      }
-
-      function bindBannerEvents() {
-        if (byId("btnCloseOtpBanner")) {
-          byId("btnCloseOtpBanner").onclick = () => {
-            state.otpBanner = null;
-            render();
-          };
-        }
-        if (byId("btnAutoFillOtp") && state.otpBanner && state.otpBanner.autoFillFn) {
-          byId("btnAutoFillOtp").onclick = () => {
-            state.otpBanner.autoFillFn();
-          };
-        }
-      }
-
-      function bindAuthEvents() {
-        bindBannerEvents();
-
-        if (byId("tabSignIn")) {
-          byId("tabSignIn").onclick = () => {
-            state.authMode = "signin";
-            state.otpBanner = null;
-            render();
-          };
-        }
-        if (byId("tabCreateAcc")) {
-          byId("tabCreateAcc").onclick = () => {
-            state.authMode = "create";
-            state.createStep = "details";
-            state.otpBanner = null;
-            render();
-          };
-        }
-
-        if (byId("btnGuestLogin")) {
-          byId("btnGuestLogin").onclick = () => {
-            const guestId = "guest_account";
-            if (!accounts[guestId]) {
-              accounts[guestId] = createEmptyAccountData({
-                id: guestId,
-                fullName: "Guest User",
-                isGuest: true
-              });
-              saveAccounts(accounts);
-            }
-            session = { accountId: guestId };
-            saveSession(session);
-            state.pinUnlocked = !accounts[guestId].appPin;
-            state.otpBanner = null;
-            notify("Logged in as Guest!");
-            render();
-          };
-        }
-
-        if (byId("formSignIn")) {
-          byId("formSignIn").onsubmit = (e) => {
-            e.preventDefault();
-            const rawId = byId("inpSignInId").value.trim().toLowerCase();
-            const pass = byId("inpSignInPass").value;
-            const phoneDigits = cleanPhone(rawId);
-
-            const found = Object.values(accounts).find(
-              (a) =>
-                !a.isGuest &&
-                ((a.gmail && a.gmail.toLowerCase() === rawId) || (phoneDigits && a.phone === phoneDigits))
-            );
-
-            if (!found) {
-              notify("Account not found. Please Create Account first.");
-              return;
-            }
-            if (found.password !== pass) {
-              notify("Incorrect password. Try again or use Forgot Password.");
-              return;
-            }
-
-            session = { accountId: found.id };
-            saveSession(session);
-            state.pinUnlocked = !found.appPin;
-            state.otpBanner = null;
-            notify(`Welcome back, ${found.fullName}!`);
-            render();
-          };
-        }
-
-        if (byId("btnGoForgot")) {
-          byId("btnGoForgot").onclick = () => {
-            state.authMode = "forgot";
-            state.forgotStep = "identify";
-            state.otpBanner = null;
-            render();
-          };
-        }
-
-        if (byId("btnCancelForgot")) {
-          byId("btnCancelForgot").onclick = () => {
-            state.authMode = "signin";
-            state.otpBanner = null;
-            render();
-          };
-        }
-
-        if (byId("formForgotIdentify")) {
-          byId("formForgotIdentify").onsubmit = (e) => {
-            e.preventDefault();
-            const rawId = byId("inpForgotId").value.trim().toLowerCase();
-            const phoneDigits = cleanPhone(rawId);
-            const found = Object.values(accounts).find(
-              (a) =>
-                !a.isGuest &&
-                ((a.gmail && a.gmail.toLowerCase() === rawId) || (phoneDigits && a.phone === phoneDigits))
-            );
-            if (!found) {
-              notify("No registered account found with this Gmail/Phone.");
-              return;
-            }
-            state.forgotTargetAccId = found.id;
-            state.forgotOtpCode = generate6DigitOtp();
-            state.forgotStep = "otp";
-            showOtpBanner(
-              "Password Reset OTP",
-              [`OTP sent to ${found.gmail} & +91 ${found.phone}`, `Verification Code: ${state.forgotOtpCode}`],
-              () => {
-                if (byId("inpForgotOtp")) byId("inpForgotOtp").value = state.forgotOtpCode;
-              }
-            );
-          };
-        }
-
-        if (byId("formForgotOtp")) {
-          byId("formForgotOtp").onsubmit = (e) => {
-            e.preventDefault();
-            const code = byId("inpForgotOtp").value.trim();
-            if (code !== state.forgotOtpCode) {
-              notify("Invalid 6-digit OTP.");
-              return;
-            }
-            state.forgotStep = "newpass";
-            state.otpBanner = null;
-            notify("OTP verified! Enter new password.");
-            render();
-          };
-        }
-
-        if (byId("formForgotNewPass")) {
-          byId("formForgotNewPass").onsubmit = (e) => {
-            e.preventDefault();
-            const p1 = byId("inpResetPass1").value;
-            const p2 = byId("inpResetPass2").value;
-            if (p1.length < 4) {
-              notify("Password must be at least 4 characters.");
-              return;
-            }
-            if (p1 !== p2) {
-              notify("Passwords do not match.");
-              return;
-            }
-            const target = accounts[state.forgotTargetAccId];
-            if (target) {
-              target.password = p1;
-              saveAccounts(accounts);
-            }
-            state.authMode = "signin";
-            notify("Password updated! Please Sign In.");
-            render();
-          };
-        }
-
-        // Create Account Step 1: Details
-        if (byId("formCreateDetails")) {
-          byId("formCreateDetails").onsubmit = (e) => {
-            e.preventDefault();
-            const fullName = byId("inpCreateName").value.trim();
-            const gmail = byId("inpCreateGmail").value.trim().toLowerCase();
-            const phone = cleanPhone(byId("inpCreatePhone").value);
-
-            if (!fullName) {
-              notify("Please enter your Full Name.");
-              return;
-            }
-            if (!isValidGmail(gmail)) {
-              notify("Please enter a valid @gmail.com address.");
-              return;
-            }
-            if (!phone) {
-              notify("Please enter a valid 10-digit Phone Number.");
-              return;
-            }
-
-            const exists = Object.values(accounts).find(
-              (a) => !a.isGuest && (a.gmail.toLowerCase() === gmail || a.phone === phone)
-            );
-            if (exists) {
-              notify("Account already exists with this Gmail or Phone. Please Sign In.");
-              return;
-            }
-
-            state.draftProfile = { fullName, gmail, phone };
-            state.gmailOtpCode = generate6DigitOtp();
-            state.phoneOtpCode = generate6DigitOtp();
-            state.gmailOtpInput = "";
-            state.phoneOtpInput = "";
-            state.gmailVerified = false;
-            state.phoneVerified = false;
-            state.createStep = "verify";
-
-            showOtpBanner(
-              "Gmail & Phone Verification Codes",
-              [
-                `Gmail (${gmail}) OTP: ${state.gmailOtpCode}`,
-                `Phone (+91 ${phone}) OTP: ${state.phoneOtpCode}`
-              ],
-              () => {
-                state.gmailOtpInput = state.gmailOtpCode;
-                state.phoneOtpInput = state.phoneOtpCode;
-                render();
-              }
-            );
-          };
-        }
-
-        // Create Account Step 2: Dual Verification
-        if (byId("inpGmailOtp")) {
-          byId("inpGmailOtp").oninput = (e) => {
-            state.gmailOtpInput = e.target.value;
-          };
-        }
-        if (byId("inpPhoneOtp")) {
-          byId("inpPhoneOtp").oninput = (e) => {
-            state.phoneOtpInput = e.target.value;
-          };
-        }
-        if (byId("btnVerifyGmailOtp")) {
-          byId("btnVerifyGmailOtp").onclick = () => {
-            if (state.gmailOtpInput.trim() === state.gmailOtpCode) {
-              state.gmailVerified = true;
-              notify("Gmail verified!");
-              render();
-            } else {
-              notify("Wrong Gmail OTP.");
-            }
-          };
-        }
-        if (byId("btnVerifyPhoneOtp")) {
-          byId("btnVerifyPhoneOtp").onclick = () => {
-            if (state.phoneOtpInput.trim() === state.phoneOtpCode) {
-              state.phoneVerified = true;
-              notify("Phone number verified!");
-              render();
-            } else {
-              notify("Wrong Phone OTP.");
-            }
-          };
-        }
-        if (byId("btnBackCreateDetails")) {
-          byId("btnBackCreateDetails").onclick = () => {
-            state.createStep = "details";
-            state.otpBanner = null;
-            render();
-          };
-        }
-        if (byId("btnProceedSetPass")) {
-          byId("btnProceedSetPass").onclick = () => {
-            if (!state.gmailVerified || !state.phoneVerified) {
-              notify("Please verify BOTH Gmail and Phone OTPs first.");
-              return;
-            }
-            state.createStep = "password";
-            state.otpBanner = null;
-            render();
-          };
-        }
-
-        // Create Account Step 3: Set Password
-        if (byId("formCreatePassword")) {
-          byId("formCreatePassword").onsubmit = (e) => {
-            e.preventDefault();
-            const p1 = byId("inpNewAccPass").value;
-            const p2 = byId("inpConfirmAccPass").value;
-            if (p1.length < 4) {
-              notify("Password must be at least 4 characters.");
-              return;
-            }
-            if (p1 !== p2) {
-              notify("Passwords do not match.");
-              return;
-            }
-            const newId = "acc_" + Date.now();
-            accounts[newId] = createEmptyAccountData({
-              id: newId,
-              fullName: state.draftProfile.fullName,
-              gmail: state.draftProfile.gmail,
-              phone: state.draftProfile.phone,
-              password: p1,
-              isGuest: false
-            });
-            saveAccounts(accounts);
-            session = { accountId: newId };
-            saveSession(session);
-            state.pinUnlocked = true;
-            state.createStep = "details";
-            notify("Account created! Welcome to ShopLedger.");
-            render();
-          };
-        }
-      }
-
-      function bindPinLockEvents(acc) {
-        bindBannerEvents();
-        document.querySelectorAll("[data-pin-key]").forEach((btn) => {
-          btn.onclick = () => {
-            const k = btn.getAttribute("data-pin-key");
-            if (k === "Clear") {
-              state.pinEntry = "";
-              render();
-              return;
-            }
-            if (k === "⌫") {
-              state.pinEntry = state.pinEntry.slice(0, -1);
-              render();
-              return;
-            }
-            if (state.pinEntry.length < 4) {
-              state.pinEntry += k;
-              if (state.pinEntry.length === 4) {
-                if (state.pinEntry === acc.appPin) {
-                  state.pinUnlocked = true;
-                  state.pinEntry = "";
-                  notify("Unlocked!");
-                  render();
-                } else {
-                  state.pinEntry = "";
-                  notify("Wrong 4-digit PIN. Try again.");
-                  render();
-                }
-              } else {
-                render();
-              }
-            }
-          };
-        });
-
-        if (byId("btnPinLogout")) {
-          byId("btnPinLogout").onclick = () => {
-            session = null;
-            saveSession(null);
-            state.pinEntry = "";
-            state.authMode = "signin";
-            render();
-          };
-        }
-      }
-
-      function bindAppEvents(acc) {
-        bindBannerEvents();
-
-        // Bottom Navigation
-        document.querySelectorAll("[data-tab]").forEach((btn) => {
-          btn.onclick = () => {
-            state.activeTab = btn.getAttribute("data-tab");
-            render();
-          };
-        });
-        document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
-          btn.onclick = () => {
-            state.activeTab = btn.getAttribute("data-nav-tab");
-            render();
-          };
-        });
-
-        // Settings Modal
-        if (byId("btnOpenSettings")) {
-          byId("btnOpenSettings").onclick = () => {
-            state.pinSetupInput = acc.appPin || "";
-            state.showSettings = true;
-            render();
-          };
-        }
-        if (byId("btnCloseSettings")) {
-          byId("btnCloseSettings").onclick = () => {
-            state.showSettings = false;
-            render();
-          };
-        }
-        if (byId("settingsBackdrop")) {
-          byId("settingsBackdrop").onclick = (e) => {
-            if (e.target.id === "settingsBackdrop") {
-              state.showSettings = false;
-              render();
-            }
-          };
-        }
-        if (byId("btnThemeNight")) {
-          byId("btnThemeNight").onclick = () => {
-            theme = "night";
-            applyTheme();
-            render();
-          };
-        }
-        if (byId("btnThemeDay")) {
-          byId("btnThemeDay").onclick = () => {
-            theme = "day";
-            applyTheme();
-            render();
-          };
-        }
-        if (byId("inpSettingsPin")) {
-          byId("inpSettingsPin").oninput = (e) => {
-            state.pinSetupInput = e.target.value.replace(/\D/g, "").slice(0, 4);
-          };
-        }
-        if (byId("btnSavePin")) {
-          byId("btnSavePin").onclick = () => {
-            const p = (byId("inpSettingsPin").value || "").replace(/\D/g, "");
-            if (p.length !== 4) {
-              notify("Enter a valid 4-digit PIN.");
-              return;
-            }
-            acc.appPin = p;
-            state.pinUnlocked = true;
-            persistAccounts();
-            notify("4-Digit App Lock PIN saved!");
-          };
-        }
-        if (byId("btnRemovePin")) {
-          byId("btnRemovePin").onclick = () => {
-            acc.appPin = "";
-            state.pinSetupInput = "";
-            persistAccounts();
-            notify("App Lock PIN removed.");
-          };
-        }
-        if (byId("btnLogout")) {
-          byId("btnLogout").onclick = () => {
-            state.showSettings = false;
-            session = null;
-            saveSession(null);
-            state.authMode = "signin";
-            notify("Logged out.");
-            render();
-          };
-        }
-
-        // TAB 1: NEW DAY EVENTS
-        document.querySelectorAll("[data-row-id]").forEach((inp) => {
-          inp.oninput = (e) => {
-            const id = Number(inp.getAttribute("data-row-id"));
-            const field = inp.getAttribute("data-field");
-            const row = acc.sheet.rows.find((r) => r.id === id);
-            if (row) {
-              row[field] = e.target.value;
-              saveAccounts(accounts);
-              // Update totals smoothly without losing input focus
-              updateNewDaySummaryDom(acc);
-            }
-          };
-        });
-
-        document.querySelectorAll("[data-pay-id]").forEach((btn) => {
-          btn.onclick = () => {
-            const id = Number(btn.getAttribute("data-pay-id"));
-            const type = btn.getAttribute("data-pay-type");
-            const row = acc.sheet.rows.find((r) => r.id === id);
-            if (row) {
-              row.payment = row.payment === type ? null : type;
-              persistAccounts();
-            }
-          };
-        });
-
-        if (byId("btnAddMoreRows")) {
-          byId("btnAddMoreRows").onclick = () => {
-            const start = acc.sheet.rows.length + 1;
-            for (let i = 0; i < 5; i++) {
-              acc.sheet.rows.push({
-                id: start + i,
-                product: "",
-                qty: "",
-                price: "",
-                payment: null
-              });
-            }
-            persistAccounts();
-          };
-        }
-
-        if (byId("btnStartNewDay")) {
-          byId("btnStartNewDay").onclick = () => {
-            acc.sheet = {
-              date: getTodayString(),
-              rows: createDefaultRows(10)
-            };
-            persistAccounts();
-            notify("Started fresh day billing sheet.");
-          };
-        }
-
-        if (byId("btnSaveRecord")) {
-          byId("btnSaveRecord").onclick = () => {
-            const validItems = acc.sheet.rows
-              .filter((r) => (parseFloat(r.price) || 0) > 0 || (r.product && r.product.trim() !== "" && (r.qty || r.payment)))
-              .map((r) => ({
-                product: r.product.trim() || "Item",
-                qty: r.qty || "1",
-                price: parseFloat(r.price) || 0,
-                payment: r.payment || "Cash"
-              }));
-
-            if (validItems.length === 0) {
-              notify("Enter at least one item with price before saving.");
-              return;
-            }
-
-            let cash = 0;
-            let online = 0;
-            validItems.forEach((it) => {
-              if (it.payment === "Online") online += it.price;
-              else cash += it.price;
-            });
-
-            acc.records.unshift({
-              id: "rec_" + Date.now(),
-              date: acc.sheet.date,
-              cash,
-              online,
-              total: cash + online,
-              items: validItems
-            });
-            persistAccounts();
-            notify("Saved to Customer Records!");
-          };
-        }
-
-        if (byId("btnDownloadSheetPdf")) {
-          byId("btnDownloadSheetPdf").onclick = () => {
-            let cash = 0;
-            let online = 0;
-            const lines = [];
-            acc.sheet.rows.forEach((r) => {
-              const amt = parseFloat(r.price) || 0;
-              if (amt > 0 || (r.product && r.product.trim() !== "")) {
-                if (r.payment === "Cash") cash += amt;
-                if (r.payment === "Online") online += amt;
-                lines.push(
-                  `${r.id}. ${r.product || "Item"} | Qty: ${r.qty || "-"} | Mode: ${r.payment || "-"} | Price: ${formatPdfRs(amt)}`
-                );
-              }
-            });
-            if (lines.length === 0) {
-              notify("Add at least one item before downloading Sheet PDF.");
-              return;
-            }
-            lines.push("");
-            lines.push({
-              text: `Cash: ${formatPdfRs(cash)}  |  Online: ${formatPdfRs(online)}  |  Day Total: ${formatPdfRs(cash + online)}`,
-              bold: true,
-              size: 11
-            });
-            downloadRealPDF(
-              `ShopLedger_Daily_Sheet_${acc.sheet.date.replace(/\s+/g, "_")}.pdf`,
-              `ShopLedger - Daily Billing Sheet (${acc.sheet.date})`,
-              `Shop: ${acc.fullName} | Generated on ${getTodayString()}`,
-              lines
-            );
-          };
-        }
-
-        // TAB 2: RECORDS EVENTS
-        document.querySelectorAll("[data-view-rec]").forEach((btn) => {
-          btn.onclick = () => {
-            state.modal = { type: "view_rec", id: btn.getAttribute("data-view-rec") };
-            render();
-          };
-        });
-        document.querySelectorAll("[data-edit-rec]").forEach((btn) => {
-          btn.onclick = () => {
-            state.modal = { type: "edit_rec", id: btn.getAttribute("data-edit-rec") };
-            render();
-          };
-        });
-        document.querySelectorAll("[data-del-rec]").forEach((btn) => {
-          btn.onclick = () => {
-            const id = btn.getAttribute("data-del-rec");
-            acc.records = acc.records.filter((r) => r.id !== id);
-            persistAccounts();
-            notify("Record deleted.");
-          };
-        });
-        document.querySelectorAll("[data-pdf-rec]").forEach((btn) => {
-          btn.onclick = () => {
-            const rec = acc.records.find((r) => r.id === btn.getAttribute("data-pdf-rec"));
-            if (!rec) return;
-            const lines = rec.items.map(
-              (it, idx) =>
-                `${idx + 1}. ${it.product} | Qty: ${it.qty || "-"} | Payment: ${it.payment} | Price: ${formatPdfRs(it.price)}`
-            );
-            lines.push("");
-            lines.push({
-              text: `Cash: ${formatPdfRs(rec.cash)}  |  Online: ${formatPdfRs(rec.online)}  |  Grand Total: ${formatPdfRs(rec.total)}`,
-              bold: true,
-              size: 11
-            });
-            downloadRealPDF(
-              `ShopLedger_Record_${rec.date.replace(/\s+/g, "_")}.pdf`,
-              `ShopLedger - Customer Record (${rec.date})`,
-              `Shop: ${acc.fullName} | Items: ${rec.items.length}`,
-              lines
-            );
-          };
-        });
-
-        if (byId("btnAllRecordsPdf")) {
-          byId("btnAllRecordsPdf").onclick = () => {
-            let grandCash = 0;
-            let grandOnline = 0;
-            const lines = [];
-            acc.records.forEach((rec, i) => {
-              grandCash += Number(rec.cash) || 0;
-              grandOnline += Number(rec.online) || 0;
-              lines.push({ text: `Record #${i + 1} - Date: ${rec.date}`, bold: true, size: 11 });
-              rec.items.forEach((it, j) => {
-                lines.push(`   ${j + 1}. ${it.product} | Qty: ${it.qty || "-"} | ${it.payment} | ${formatPdfRs(it.price)}`);
-              });
-              lines.push({
-                text: `   Summary: Cash ${formatPdfRs(rec.cash)} | Online ${formatPdfRs(rec.online)} | Total ${formatPdfRs(rec.total)}`,
-                bold: true,
-                size: 10
-              });
-              lines.push("");
-            });
-            lines.push({
-              text: `ALL RECORDS GRAND TOTAL: ${formatPdfRs(grandCash + grandOnline)} (Cash: ${formatPdfRs(grandCash)}, Online: ${formatPdfRs(grandOnline)})`,
-              bold: true,
-              size: 11
-            });
-            downloadRealPDF(
-              `ShopLedger_All_Customer_Records_${getTodayString().replace(/\s+/g, "_")}.pdf`,
-              "ShopLedger - All Customer Records Report",
-              `Shop: ${acc.fullName} | Total Records: ${acc.records.length}`,
-              lines
-            );
-          };
-        }
-
-        // TAB 3: STOCKS EVENTS
-        if (byId("btnOpenAddStock")) {
-          byId("btnOpenAddStock").onclick = () => {
-            state.modal = { type: "add_stock" };
-            render();
-          };
-        }
-        if (byId("btnEmptyAddStock")) {
-          byId("btnEmptyAddStock").onclick = () => {
-            state.modal = { type: "add_stock" };
-            render();
-          };
-        }
-        if (byId("inpStockSearch")) {
-          byId("inpStockSearch").oninput = (e) => {
-            state.stockSearch = e.target.value;
-            render();
-            const el = byId("inpStockSearch");
-            if (el) {
-              el.focus();
-              el.setSelectionRange(el.value.length, el.value.length);
-            }
-          };
-        }
-        document.querySelectorAll("[data-stock-inc]").forEach((btn) => {
-          btn.onclick = () => {
-            const item = acc.stocks.find((s) => s.id === btn.getAttribute("data-stock-inc"));
-            if (item) {
-              item.qty += 1;
-              persistAccounts();
-            }
-          };
-        });
-        document.querySelectorAll("[data-stock-dec]").forEach((btn) => {
-          btn.onclick = () => {
-            const item = acc.stocks.find((s) => s.id === btn.getAttribute("data-stock-dec"));
-            if (item) {
-              item.qty = Math.max(0, item.qty - 1);
-              persistAccounts();
-            }
-          };
-        });
-        document.querySelectorAll("[data-edit-stock]").forEach((btn) => {
-          btn.onclick = () => {
-            state.modal = { type: "edit_stock", id: btn.getAttribute("data-edit-stock") };
-            render();
-          };
-        });
-        document.querySelectorAll("[data-del-stock]").forEach((btn) => {
-          btn.onclick = () => {
-            acc.stocks = acc.stocks.filter((s) => s.id !== btn.getAttribute("data-del-stock"));
-            persistAccounts();
-            notify("Stock product deleted.");
-          };
-        });
-        document.querySelectorAll("[data-pdf-stock]").forEach((btn) => {
-          btn.onclick = () => {
-            const item = acc.stocks.find((s) => s.id === btn.getAttribute("data-pdf-stock"));
-            if (!item) return;
-            const status = item.qty <= 0 ? "Out of Stock" : item.qty <= 2 ? "Need to Buy" : "In Stock";
-            const total = item.qty * item.unitPrice;
-            downloadRealPDF(
-              `ShopLedger_Stock_${item.name.replace(/\s+/g, "_")}.pdf`,
-              "ShopLedger - Stock Item Report",
-              `Shop: ${acc.fullName} | Date: ${getTodayString()}`,
-              [
-                { text: `Product: ${item.name}`, bold: true, size: 12 },
-                `Available Quantity: ${item.qty}`,
-                `Unit Price: ${formatPdfRs(item.unitPrice)}`,
-                `Status: ${status}`,
-                "",
-                { text: `Total Stock Value: ${formatPdfRs(total)}`, bold: true, size: 11 }
-              ]
-            );
-          };
-        });
-
-        if (byId("btnAllStocksPdf")) {
-          byId("btnAllStocksPdf").onclick = () => {
-            let totalVal = 0;
-            let totalQty = 0;
-            const lines = acc.stocks.map((item, idx) => {
-              const val = item.qty * item.unitPrice;
-              totalVal += val;
-              totalQty += item.qty;
-              const status = item.qty <= 0 ? "OUT" : item.qty <= 2 ? "LOW" : "OK";
-              return `${idx + 1}. ${item.name} | Qty: ${item.qty} | Unit: ${formatPdfRs(item.unitPrice)} | Value: ${formatPdfRs(val)} [${status}]`;
-            });
-            lines.push("");
-            lines.push({
-              text: `Total Products: ${acc.stocks.length} | Total Units: ${totalQty} | Total Inventory Value: ${formatPdfRs(totalVal)}`,
-              bold: true,
-              size: 11
-            });
-            downloadRealPDF(
-              `ShopLedger_Stocks_Inventory_${getTodayString().replace(/\s+/g, "_")}.pdf`,
-              "ShopLedger - Complete Stocks Inventory",
-              `Shop: ${acc.fullName} | Generated on ${getTodayString()}`,
-              lines
-            );
-          };
-        }
-
-        // TAB 4: ORDERS EVENTS
-        if (byId("cardPendingBox")) {
-          byId("cardPendingBox").onclick = () => {
-            state.orderSubTab = "pending";
-            render();
-          };
-        }
-        if (byId("cardDeliveredBox")) {
-          byId("cardDeliveredBox").onclick = () => {
-            state.orderSubTab = "delivered";
-            render();
-          };
-        }
-        if (byId("subTabPending")) {
-          byId("subTabPending").onclick = () => {
-            state.orderSubTab = "pending";
-            render();
-          };
-        }
-        if (byId("subTabDelivered")) {
-          byId("subTabDelivered").onclick = () => {
-            state.orderSubTab = "delivered";
-            render();
-          };
-        }
-        if (byId("btnToggleAddOrder")) {
-          byId("btnToggleAddOrder").onclick = () => {
-            state.showAddOrder = !state.showAddOrder;
-            render();
-          };
-        }
-
-        if (byId("inpOrderName")) {
-          byId("inpOrderName").oninput = (e) => {
-            state.orderDraft.name = e.target.value;
-          };
-        }
-        if (byId("inpOrderTotal")) {
-          byId("inpOrderTotal").oninput = (e) => {
-            state.orderDraft.total = e.target.value;
-            const due = Math.max(0, (parseFloat(state.orderDraft.total) || 0) - (parseFloat(state.orderDraft.pay) || 0));
-            if (byId("lblOrderDueAuto")) byId("lblOrderDueAuto").textContent = formatINR(due);
-          };
-        }
-        if (byId("inpOrderPay")) {
-          byId("inpOrderPay").oninput = (e) => {
-            state.orderDraft.pay = e.target.value;
-            const due = Math.max(0, (parseFloat(state.orderDraft.total) || 0) - (parseFloat(state.orderDraft.pay) || 0));
-            if (byId("lblOrderDueAuto")) byId("lblOrderDueAuto").textContent = formatINR(due);
-          };
-        }
-        if (byId("inpOrderFile")) {
-          byId("inpOrderFile").onchange = (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              state.orderDraft.receiptImg = reader.result;
-              render();
-            };
-            reader.readAsDataURL(file);
-          };
-        }
-
-        if (byId("formAddOrder")) {
-          byId("formAddOrder").onsubmit = (e) => {
-            e.preventDefault();
-            const tot = parseFloat(state.orderDraft.total) || 0;
-            const pay = parseFloat(state.orderDraft.pay) || 0;
-            acc.orders.unshift({
-              id: "ord_" + Date.now(),
-              date: getTodayString(),
-              name: state.orderDraft.name.trim() || "Customer Order",
-              total: tot,
-              pay: pay,
-              receiptImg: state.orderDraft.receiptImg || "",
-              status: "pending"
-            });
-            state.orderDraft = { name: "", total: "", pay: "", receiptImg: "" };
-            state.showAddOrder = false;
-            persistAccounts();
-            notify("Pending order saved!");
-          };
-        }
-
-        document.querySelectorAll("[data-deliver-ord]").forEach((btn) => {
-          btn.onclick = () => {
-            const ord = acc.orders.find((o) => o.id === btn.getAttribute("data-deliver-ord"));
-            if (ord) {
-              ord.status = "delivered";
-              ord.pay = ord.total;
-              persistAccounts();
-              notify("Order marked as Delivered!");
-            }
-          };
-        });
-        document.querySelectorAll("[data-view-ord]").forEach((btn) => {
-          btn.onclick = () => {
-            state.modal = { type: "view_ord", id: btn.getAttribute("data-view-ord") };
-            render();
-          };
-        });
-        document.querySelectorAll("[data-edit-ord]").forEach((btn) => {
-          btn.onclick = () => {
-            state.modal = { type: "edit_ord", id: btn.getAttribute("data-edit-ord") };
-            render();
-          };
-        });
-        document.querySelectorAll("[data-del-ord]").forEach((btn) => {
-          btn.onclick = () => {
-            acc.orders = acc.orders.filter((o) => o.id !== btn.getAttribute("data-del-ord"));
-            persistAccounts();
-            notify("Order deleted.");
-          };
-        });
-        document.querySelectorAll("[data-pdf-ord]").forEach((btn) => {
-          btn.onclick = () => {
-            const ord = acc.orders.find((o) => o.id === btn.getAttribute("data-pdf-ord"));
-            if (!ord) return;
-            const due = Math.max(0, (Number(ord.total) || 0) - (Number(ord.pay) || 0));
-            downloadRealPDF(
-              `ShopLedger_${ord.status.toUpperCase()}_Order_${ord.name.replace(/\s+/g, "_")}.pdf`,
-              `ShopLedger - ${ord.status === "delivered" ? "Delivered" : "Pending"} Order Receipt`,
-              `Shop: ${acc.fullName} | Order Date: ${ord.date}`,
-              [
-                { text: `Order Name: ${ord.name}`, bold: true, size: 12 },
-                `Order Status: ${ord.status.toUpperCase()}`,
-                `Date: ${ord.date}`,
-                `Total Amount: ${formatPdfRs(ord.total)}`,
-                `Paid Amount: ${formatPdfRs(ord.pay)}`,
-                `Balance Due: ${formatPdfRs(due)}`,
-                "",
-                { text: `Final Status: ${ord.status.toUpperCase()} | Total: ${formatPdfRs(ord.total)}`, bold: true, size: 11 }
-              ]
-            );
-          };
-        });
-
-        if (byId("btnActiveOrdersPdf")) {
-          byId("btnActiveOrdersPdf").onclick = () => {
-            const isPending = state.orderSubTab === "pending";
-            const list = acc.orders.filter((o) => o.status === (isPending ? "pending" : "delivered"));
-            if (!list.length) {
-              notify(`No ${isPending ? "pending" : "delivered"} orders to download.`);
-              return;
-            }
-            let sumTot = 0;
-            let sumDue = 0;
-            const lines = list.map((o, idx) => {
-              const due = Math.max(0, (Number(o.total) || 0) - (Number(o.pay) || 0));
-              sumTot += Number(o.total) || 0;
-              sumDue += due;
-              return `${idx + 1}. ${o.name} (${o.date}) | Total: ${formatPdfRs(o.total)} | Paid: ${formatPdfRs(o.pay)} | Due: ${formatPdfRs(due)}`;
-            });
-            lines.push("");
-            lines.push({
-              text: `${isPending ? "Pending" : "Delivered"} Summary: ${list.length} Orders | Total: ${formatPdfRs(sumTot)} | Due: ${formatPdfRs(sumDue)}`,
-              bold: true,
-              size: 11
-            });
-            downloadRealPDF(
-              `ShopLedger_${isPending ? "Pending" : "Delivered"}_Orders_${getTodayString().replace(/\s+/g, "_")}.pdf`,
-              `ShopLedger - ${isPending ? "Pending" : "Delivered"} Orders Report`,
-              `Shop: ${acc.fullName} | Generated on ${getTodayString()}`,
-              lines
-            );
-          };
-        }
-
-        if (byId("btnAllOrdersPdf")) {
-          byId("btnAllOrdersPdf").onclick = () => {
-            const pendingList = acc.orders.filter((o) => o.status === "pending");
-            const deliveredList = acc.orders.filter((o) => o.status === "delivered");
-            const lines = [];
-            lines.push({ text: `PENDING ORDERS (${pendingList.length})`, bold: true, size: 11 });
-            pendingList.forEach((o, i) => {
-              const due = Math.max(0, (Number(o.total) || 0) - (Number(o.pay) || 0));
-              lines.push(`${i + 1}. ${o.name} (${o.date}) | Total: ${formatPdfRs(o.total)} | Paid: ${formatPdfRs(o.pay)} | Due: ${formatPdfRs(due)}`);
-            });
-            lines.push("");
-            lines.push({ text: `DELIVERED ORDERS (${deliveredList.length})`, bold: true, size: 11 });
-            deliveredList.forEach((o, i) => {
-              lines.push(`${i + 1}. ${o.name} (${o.date}) | Total: ${formatPdfRs(o.total)} [DELIVERED]`);
-            });
-            downloadRealPDF(
-              `ShopLedger_All_Orders_${getTodayString().replace(/\s+/g, "_")}.pdf`,
-              "ShopLedger - Complete Orders Report (Pending & Delivered)",
-              `Shop: ${acc.fullName} | Total Orders: ${acc.orders.length}`,
-              lines
-            );
-          };
-        }
-
-        // DYNAMIC MODAL EVENTS
-        if (byId("btnCloseDynModal")) {
-          byId("btnCloseDynModal").onclick = () => {
-            state.modal = null;
-            render();
-          };
-        }
-        if (byId("btnCloseDynModal2")) {
-          byId("btnCloseDynModal2").onclick = () => {
-            state.modal = null;
-            render();
-          };
-        }
-        if (byId("dynBackdrop")) {
-          byId("dynBackdrop").onclick = (e) => {
-            if (e.target.id === "dynBackdrop") {
-              state.modal = null;
-              render();
-            }
-          };
-        }
-
-        if (byId("formEditRec") && state.modal) {
-          byId("formEditRec").onsubmit = (e) => {
-            e.preventDefault();
-            const rec = acc.records.find((r) => r.id === state.modal.id);
-            if (!rec) return;
-            rec.date = byId("inpEditRecDate").value.trim() || rec.date;
-            document.querySelectorAll("[data-edit-item-idx]").forEach((el) => {
-              const idx = Number(el.getAttribute("data-edit-item-idx"));
-              const field = el.getAttribute("data-edit-field");
-              if (rec.items[idx]) {
-                rec.items[idx][field] = field === "price" ? parseFloat(el.value) || 0 : el.value;
-              }
-            });
-            let cash = 0;
-            let online = 0;
-            rec.items.forEach((it) => {
-              if (it.payment === "Online") online += Number(it.price) || 0;
-              else cash += Number(it.price) || 0;
-            });
-            rec.cash = cash;
-            rec.online = online;
-            rec.total = cash + online;
-            state.modal = null;
-            persistAccounts();
-            notify("Record updated!");
-          };
-        }
-
-        if (byId("formStockModal") && state.modal) {
-          byId("formStockModal").onsubmit = (e) => {
-            e.preventDefault();
-            const name = byId("inpModalStockName").value.trim();
-            const qty = Math.max(0, parseInt(byId("inpModalStockQty").value || "0", 10));
-            const unitPrice = Math.max(0, parseFloat(byId("inpModalStockPrice").value || "0"));
-            if (!name) return;
-
-            if (state.modal.type === "edit_stock") {
-              const item = acc.stocks.find((s) => s.id === state.modal.id);
-              if (item) {
-                item.name = name;
-                item.qty = qty;
-                item.unitPrice = unitPrice;
-              }
-              notify("Stock updated!");
-            } else {
-              acc.stocks.unshift({
-                id: "stk_" + Date.now(),
-                name,
-                qty,
-                unitPrice
-              });
-              notify("Product added to stock!");
-            }
-            state.modal = null;
-            persistAccounts();
-          };
-        }
-
-        if (byId("formEditOrd") && state.modal) {
-          byId("formEditOrd").onsubmit = (e) => {
-            e.preventDefault();
-            const ord = acc.orders.find((o) => o.id === state.modal.id);
-            if (!ord) return;
-            ord.name = byId("inpEditOrdName").value.trim() || ord.name;
-            ord.total = parseFloat(byId("inpEditOrdTotal").value) || 0;
-            ord.pay = parseFloat(byId("inpEditOrdPay").value) || 0;
-            ord.status = byId("inpEditOrdStatus").value;
-            state.modal = null;
-            persistAccounts();
-            notify("Order updated!");
-          };
-        }
-      }
-
-      function updateNewDaySummaryDom(acc) {
-        // Lightweight re-render only when typing inside New Day rows while preserving focus
-        const active = document.activeElement;
-        const rowId = active && active.getAttribute("data-row-id");
-        const field = active && active.getAttribute("data-field");
-        const selStart = active && active.selectionStart;
-        render();
-        if (rowId && field) {
-          const nextEl = document.querySelector(`[data-row-id="${rowId}"][data-field="${field}"]`);
-          if (nextEl) {
-            nextEl.focus();
-            if (typeof selStart === "number" && nextEl.type === "text") {
-              nextEl.setSelectionRange(selStart, selStart);
-            }
-          }
-        }
-      }
-
-      // Initial render
-      render();
-    })();
-  </script>
-</body>
-</html>
+          `).join("")
+        : `<div class="empty-msg">No billing entries yet.</div>`;
+
+      const query = (byId("custSearch").value || "").toLowerCase().trim();
+      const filteredCustomers = state.customers
+        .map((c, idx) => ({ ...c 
