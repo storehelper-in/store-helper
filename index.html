@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop Ledger - Login & PIN</title>
+  <title>ShopLedger</title>
 
   <!-- EmailJS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -13,292 +13,448 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+  <!-- jsPDF for Direct PDF Download -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; padding: 16px; }
-    .box { max-width: 420px; margin: 24px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
-    h2, h3 { margin-top: 0; }
-    input { width: 100%; padding: 11px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
-    button { width: 100%; padding: 11px; margin-top: 8px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 15px; cursor: pointer; }
-    button:hover { background: #1d4ed8; }
-    .btn-sec { background: #4b5563; }
-    .btn-sec:hover { background: #374151; }
-    .row { display: flex; gap: 8px; }
-    .link-btn { background: none; color: #2563eb; padding: 6px 0; margin-top: 4px; text-align: left; font-size: 14px; }
-    .link-btn:hover { background: none; text-decoration: underline; }
-    .hidden { display: none; }
-    .msg { margin-top: 10px; font-size: 14px; min-height: 20px; color: #047857; }
-    .err { color: #b91c1c; }
-    .card { border: 1px solid #e5e7eb; padding: 12px; border-radius: 8px; margin-top: 12px; background: #f9fafb; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #05080b;
+      color: #f3f4f6;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px;
+    }
+    .hidden { display: none !important; }
+
+    /* Auth / Welcome Card */
+    .welcome-bg {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1b4d5c 0%, #091318 55%, #050709 100%);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      background: #0a1014;
+      border: 1px solid #1b2830;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .app-icon {
+      width: 54px; height: 54px; margin: 0 auto 12px;
+      border-radius: 14px; background: #143642; border: 1px solid #295c6e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 700; color: #f6c453;
+    }
+    .center { text-align: center; }
+    .sub { color: #9ca3af; font-size: 13px; line-height: 1.45; margin: 6px 0 14px; }
+    .feat-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+    .feat-item {
+      background: #10181e; border: 1px solid #1d2932; border-radius: 12px;
+      padding: 10px 12px; font-size: 13px; color: #e5e7eb;
+    }
+
+    /* Inputs & Buttons */
+    input, select {
+      width: 100%;
+      background: #0e151b;
+      color: #f9fafb;
+      border: 1px solid #25333d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+    input::placeholder { color: #6b7280; }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-top: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e5f3f7;
+      color: #081014;
+    }
+    button:hover { opacity: 0.94; }
+    .btn-dark { background: #162028; color: #f3f4f6; border: 1px solid #293844; }
+    .btn-amber { background: #f5b727; color: #111827; }
+    .btn-green { background: #10b981; color: #052e16; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-link { background: none; color: #60a5fa; padding: 4px 0; text-align: left; font-size: 13px; font-weight: 500; }
+    .btn-sm { width: auto; padding: 7px 11px; margin-top: 0; font-size: 12px; border-radius: 8px; }
+
+    /* Panels & Cards */
+    .header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .page-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .muted { color: #9ca3af; font-size: 12px; }
+    .panel {
+      background: #0b1116;
+      border: 1px solid #1b262f;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hero-sheet {
+      background: linear-gradient(135deg, #b8d8e0 0%, #9ac3ce 100%);
+      color: #091318;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hero-earning {
+      background: linear-gradient(135deg, #2d5d6b 0%, #14272e 65%, #0b1216 100%);
+      color: #f9fafb;
+      border: 1px solid #2b4e5a;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: #0e161d;
+      border: 1px solid #1e2b36;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .pill-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid #2a3945; background: #121b22; color: #e5e7eb; cursor: pointer;
+      width: auto; margin-top: 0;
+    }
+    .pill-active { background: #e5f3f7; color: #091318; border-color: #e5f3f7; }
+
+    /* Billing Sheet Rows */
+    .bill-row {
+      display: grid;
+      grid-template-columns: 24px 1.4fr 0.7fr 0.8fr auto;
+      gap: 6px;
+      align-items: center;
+      background: #0e161d;
+      border: 1px solid #1d2933;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-top: 6px;
+    }
+    .bill-row input { margin: 0; padding: 7px 8px; font-size: 12px; }
+    .pay-mini { padding: 6px 8px; font-size: 11px; margin-top: 0; width: auto; border-radius: 7px; }
+    .pay-cash { background: #14532d; color: #bbf7d0; }
+    .pay-online { background: #1e3a8a; color: #bfdbfe; }
+    .pay-active { outline: 2px solid #f5b727; }
+
+    .list-item {
+      background: #0e161d;
+      border: 1px solid #1e2b36;
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 8px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .msg { font-size: 12px; margin-top: 8px; color: #34d399; min-height: 16px; }
+    .err { color: #f87171; }
+
+    /* Bottom Navigation (5 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #090e12;
+      border-top: 1px solid #1b262f;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 10px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none; color: #9ca3af; width: auto; margin: 0;
+      padding: 5px 8px; border-radius: 12px; font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { background: #5a280e; color: #fdba74; }
   </style>
 </head>
 <body>
+  <div class="app-shell">
 
-  <!-- 1. LOGIN SCREEN -->
-  <div id="loginBox" class="box">
-    <h2>App Login</h2>
-    <input type="email" id="loginEmail" placeholder="Apni Gmail ID dalein" />
-    <input type="password" id="loginPassword" placeholder="Login Password dalein" />
-    <button onclick="loginUser()">Login</button>
-    <button class="link-btn" onclick="openReset('password')">Password bhool gaye? OTP se reset karein</button>
-    <div id="loginMsg" class="msg"></div>
-  </div>
+    <!-- 1. WELCOME / LOGIN / CREATE ACCOUNT SCREEN -->
+    <div id="authScreen" class="welcome-bg">
+      <div class="auth-card">
+        <div class="app-icon">₹</div>
+        <h2 class="center" style="margin:0;">Welcome to ShopLedger</h2>
+        <p class="center sub">
+          Sign in with your Gmail / Google or continue as Guest so your records, stocks, orders, and earnings work smoothly.
+        </p>
 
-  <!-- 2. PIN SCREEN (After Login) -->
-  <div id="pinBox" class="box hidden">
-    <h2>App PIN</h2>
-    <p id="activeUserText" style="font-size: 13px; color: #4b5563;"></p>
-    <input type="password" id="pinInput" maxlength="6" placeholder="4 ya 6 digit PIN dalein" />
-    <button onclick="verifyOrSetPin()">PIN Confirm Karein</button>
-    <button class="link-btn" onclick="openReset('pin')">PIN bhool gaye? OTP se reset karein</button>
-    <button class="btn-sec" onclick="logoutUser()">Logout</button>
-    <div id="pinMsg" class="msg"></div>
-  </div>
+        <div class="feat-list">
+          <div class="feat-item">☁️ Automatic cloud backup with your Gmail (Firebase)</div>
+          <div class="feat-item">📱 Log in on a new phone and get all data back</div>
+          <div class="feat-item">📄 View & download daily PDF records anytime</div>
+        </div>
 
-  <!-- 3. FORGOT PASSWORD / RESET PIN (OTP SCREEN) -->
-  <div id="resetBox" class="box hidden">
-    <h2 id="resetTitle">Reset</h2>
-    <input type="email" id="resetEmail" placeholder="Registered Gmail ID dalein" />
-    <button onclick="sendOtp()">Verification Code (OTP) Bhejein</button>
+        <button class="btn-amber" onclick="signInWithGoogle()">→ Sign in with Google</button>
+        <button class="btn-dark" onclick="openSignupScreen()">Create Account (Name, Gmail & Password)</button>
+        <button class="btn-dark" onclick="continueAsGuest()">Continue as Guest</button>
 
-    <div id="otpStep" class="hidden" style="margin-top: 12px;">
-      <input type="text" id="otpInput" maxlength="6" placeholder="Gmail mein aaya 6-digit code dalein" />
-      <input type="password" id="newSecretInput" placeholder="Naya Password ya Naya PIN dalein" />
-      <button onclick="confirmReset()">Verify & Save Naya Secret</button>
+        <div style="margin-top:14px; border-top:1px solid #1b2830; padding-top:12px;">
+          <div class="muted" style="margin-bottom:4px;">Login with Email & Password:</div>
+          <input type="email" id="loginEmail" placeholder="Gmail ID" />
+          <input type="password" id="loginPassword" placeholder="Password" />
+          <button onclick="loginWithEmail()">Login</button>
+          <button class="btn-link" onclick="openReset('password')">Forgot Password? Reset via Email OTP</button>
+        </div>
+
+        <div id="authMsg" class="msg"></div>
+      </div>
     </div>
 
-    <button class="btn-sec" onclick="backFromReset()">Wapis Jayein</button>
-    <div id="resetMsg" class="msg"></div>
-  </div>
-
-  <!-- 4. DASHBOARD SCREEN -->
-  <div id="dashBox" class="box hidden">
-    <h2>Khata / App Dashboard</h2>
-    <p>Aapka PIN verify ho gaya hai.</p>
-    <div class="card">
-      <h3>Quick Actions</h3>
-      <button class="btn-sec" onclick="openReset('pin')">PIN Badlein (OTP ke saath)</button>
-      <button class="btn-sec" onclick="logoutUser()">Logout</button>
+    <!-- 2. CREATE ACCOUNT SCREEN -->
+    <div id="signupScreen" class="welcome-bg hidden">
+      <div class="auth-card">
+        <h2 style="margin:0 0 6px;">Create Account</h2>
+        <div class="sub">Enter your name, Gmail, and password to create your ShopLedger account.</div>
+        <input type="text" id="regName" placeholder="Your Name / Shop Name" />
+        <input type="email" id="regEmail" placeholder="Gmail ID" />
+        <input type="password" id="regPassword" placeholder="Create Password (min 6 chars)" />
+        <button class="btn-green" onclick="createAccount()">Create Account</button>
+        <button class="btn-dark" onclick="showAuthScreen()">Back to Login</button>
+        <div id="signupMsg" class="msg"></div>
+      </div>
     </div>
-  </div>
 
-  <script>
-    // --- EMAILJS CONFIG ---
-    const EMAILJS_PUBLIC_KEY = "Rn03Zu8AhpdNpNzUW";
-    const EMAILJS_SERVICE_ID = "service_au4oqrj";
-    const EMAILJS_TEMPLATE_ID = "template_et84un5";
-    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    <!-- 3. PIN LOCK SCREEN (Only appears when App PIN is set in Settings) -->
+    <div id="pinLockScreen" class="welcome-bg hidden">
+      <div class="auth-card">
+        <h2 class="center" style="margin:0 0 6px;">App PIN Lock</h2>
+        <p id="lockAccountLabel" class="center sub"></p>
+        <input type="password" id="unlockPinInput" maxlength="6" placeholder="Enter 4–6 digit PIN" />
+        <button class="btn-amber" onclick="unlockApp()">Unlock</button>
+        <button class="btn-link" onclick="openReset('pin')">Forgot PIN? Reset via Email OTP</button>
+        <button class="btn-dark" onclick="logoutToAuth()">Switch Account / Logout</button>
+        <div id="pinLockMsg" class="msg"></div>
+      </div>
+    </div>
 
-    // --- FIREBASE CONFIG (Apni values yahan dalein) ---
-    const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+    <!-- 4. OTP RESET SCREEN (EmailJS: service_au4oqrj, template_et84un5, {{passcode}}) -->
+    <div id="resetScreen" class="welcome-bg hidden">
+      <div class="auth-card">
+        <h2 id="resetTitle" style="margin:0 0 6px;">OTP Verification</h2>
+        <div class="sub">Enter registered Gmail to receive a 6-digit verification code.</div>
+        <input type="email" id="resetEmail" placeholder="Gmail ID" />
+        <button class="btn-amber" onclick="sendOtpCode()">Send Verification Code</button>
 
-    let db = null;
-    let auth = null;
-    try {
-      if (!firebase.apps.length && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-        auth = firebase.auth();
-      }
-    } catch (e) {
-      console.warn("Firebase init skipped:", e.message);
-    }
+        <div id="otpVerifyBox" class="hidden" style="margin-top:10px;">
+          <input type="text" id="otpCodeInput" maxlength="6" placeholder="6-digit code from Gmail" />
+          <input type="password" id="newSecretInput" placeholder="New Password or New PIN" />
+          <button class="btn-green" onclick="verifyAndSaveNewSecret()">Verify & Save</button>
+        </div>
 
-    // --- APP STATE ---
-    let currentUserEmail = localStorage.getItem("app_user_email") || "";
-    let resetMode = "password"; // "password" ya "pin"
-    let generatedOtp = "";
-    let otpExpiry = 0;
+        <button class="btn-dark" onclick="closeResetScreen()">Back</button>
+        <div id="resetMsg" class="msg"></div>
+      </div>
+    </div>
 
-    function showBox(id) {
-      ["loginBox", "pinBox", "resetBox", "dashBox"].forEach(b => {
-        document.getElementById(b).classList.add("hidden");
-      });
-      document.getElementById(id).classList.remove("hidden");
-    }
+    <!-- 5. MAIN APP SHELL -->
+    <div id="mainApp" class="hidden">
 
-    function setMsg(elId, text, isErr = false) {
-      const el = document.getElementById(elId);
-      el.textContent = text;
-      el.className = isErr ? "msg err" : "msg";
-    }
+      <!-- TAB 1: NEW DAY (Daily Billing Sheet) -->
+      <section id="tab-newday">
+        <div class="header-row">
+          <div>
+            <h2 class="page-title">ShopLedger • New Day</h2>
+            <div id="activeUserBanner" class="muted"></div>
+          </div>
+          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+        </div>
 
-    // --- LOGIN ---
-    async function loginUser() {
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPassword").value;
-      if (!email || !pass) return setMsg("loginMsg", "Email aur Password dono dalein.", true);
+        <div class="hero-sheet">
+          <div class="row-between">
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.5px;">DAILY BILLING SHEET</div>
+              <div id="sheetDateLabel" style="font-size:18px; font-weight:800; margin-top:2px;"></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px; font-weight:700;">Day Total</div>
+              <div id="dayTotalLabel" style="font-size:20px; font-weight:800;">₹0</div>
+            </div>
+          </div>
 
-      const savedPass = localStorage.getItem("pass_" + email);
-      if (auth && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
-        try {
-          await auth.signInWithEmailAndPassword(email, pass);
-        } catch (err) {
-          if (savedPass && savedPass === pass) {
-            // Local fallback allowed
-          } else {
-            return setMsg("loginMsg", "Galat email ya password.", true);
-          }
-        }
-      } else {
-        if (!savedPass) {
-          localStorage.setItem("pass_" + email, pass);
-        } else if (savedPass !== pass) {
-          return setMsg("loginMsg", "Galat password.", true);
-        }
-      }
+          <div class="grid-3" style="margin-top:10px; font-size:12px; font-weight:700;">
+            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
+              Cash: <span id="dayCashLabel">₹0</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
+              Online: <span id="dayOnlineLabel">₹0</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
+              Rows: <span id="dayRowsLabel">0/20</span>
+            </div>
+          </div>
 
-      currentUserEmail = email;
-      localStorage.setItem("app_user_email", email);
-      openPinScreen();
-    }
+          <div class="grid-3" style="margin-top:10px; gap:6px;">
+            <button class="btn-amber btn-sm" style="width:100%;" onclick="startNewDaySheet()">+ New Day</button>
+            <button class="btn-sm" style="width:100%; background:#1f2937; color:#fff;" onclick="saveDayRecordToPdf()">💾 Save Record</button>
+            <button class="btn-dark btn-sm" style="width:100%;" onclick="switchTab('records')">📁 Records</button>
+          </div>
+          <div id="newDayMsg" class="msg" style="color:#064e3b; font-weight:600;"></div>
+        </div>
 
-    function openPinScreen() {
-      document.getElementById("activeUserText").textContent = "User: " + currentUserEmail;
-      document.getElementById("pinInput").value = "";
-      setMsg("pinMsg", "");
-      showBox("pinBox");
-    }
+        <div class="panel">
+          <div class="row-between">
+            <strong style="font-size:13px;">Billing Items</strong>
+            <button class="btn-dark btn-sm" onclick="addBillingRow()">+ Add Row</button>
+          </div>
+          <div id="billingRowsContainer"></div>
+        </div>
+      </section>
 
-    // --- PIN CHECK / SET ---
-    async function verifyOrSetPin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin.length < 4) return setMsg("pinMsg", "Kam se kam 4 digit ka PIN dalein.", true);
+      <!-- TAB 2: RECORDS (Customer / Daily PDF Records) -->
+      <section id="tab-records" class="hidden">
+        <div class="header-row">
+          <h2 class="page-title">Customer Records</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" onclick="startNewDaySheet(); switchTab('newday');">+ New Day</button>
+            <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️</button>
+          </div>
+        </div>
 
-      const savedPin = await getSavedPin(currentUserEmail);
-      if (!savedPin) {
-        await savePin(currentUserEmail, pin);
-        setMsg("pinMsg", "Naya PIN set ho gaya!");
-        setTimeout(() => showBox("dashBox"), 600);
-      } else if (savedPin === pin) {
-        showBox("dashBox");
-      } else {
-        setMsg("pinMsg", "Galat PIN! Dobara koshish karein.", true);
-      }
-    }
+        <div class="panel">
+          <div class="row-between">
+            <div>
+              <div class="muted">CUSTOMER RECORDS (PDF)</div>
+              <div id="recordsCountLabel" style="font-size:16px; font-weight:700; margin-top:2px;">0 Customer Records</div>
+            </div>
+            <button class="btn-green btn-sm" onclick="downloadAllRecordsPdf()">Download PDF</button>
+          </div>
+          <div id="recordsMsg" class="msg"></div>
+        </div>
 
-    async function savePin(email, pin) {
-      localStorage.setItem("pin_" + email, pin);
-      if (db) {
-        try {
-          await db.collection("users").doc(email).set({ pin }, { merge: true });
-        } catch (e) {}
-      }
-    }
+        <div id="recordsListContainer"></div>
+      </section>
 
-    async function getSavedPin(email) {
-      if (db) {
-        try {
-          const doc = await db.collection("users").doc(email).get();
-          if (doc.exists && doc.data().pin) {
-            localStorage.setItem("pin_" + email, doc.data().pin);
-            return doc.data().pin;
-          }
-        } catch (e) {}
-      }
-      return localStorage.getItem("pin_" + email);
-    }
+      <!-- TAB 3: STOCKS (Inventory & Products) -->
+      <section id="tab-stocks" class="hidden">
+        <div class="header-row">
+          <h2 class="page-title">Stocks</h2>
+          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+        </div>
 
-    // --- FORGOT PASSWORD / RESET PIN VIA EMAILJS OTP ---
-    function openReset(mode) {
-      resetMode = mode;
-      document.getElementById("resetTitle").textContent =
-        mode === "pin" ? "App PIN Reset (OTP)" : "Login Password Reset (OTP)";
-      document.getElementById("resetEmail").value = currentUserEmail || "";
-      document.getElementById("otpInput").value = "";
-      document.getElementById("newSecretInput").value = "";
-      document.getElementById("newSecretInput").placeholder =
-        mode === "pin" ? "Naya PIN dalein (4-6 digit)" : "Naya Password dalein";
-      document.getElementById("otpStep").classList.add("hidden");
-      setMsg("resetMsg", "");
-      showBox("resetBox");
-    }
+        <div class="panel">
+          <div class="row-between">
+            <div>
+              <div class="muted">STOCKS INVENTORY</div>
+              <div id="stockTotalValue" style="font-size:20px; font-weight:800; color:#f5b727; margin-top:2px;">Total Value: ₹0</div>
+            </div>
+            <button class="btn-sm" onclick="toggleAddStockForm(true)">+ Add Product</button>
+          </div>
 
-    function backFromReset() {
-      if (currentUserEmail && resetMode === "pin") {
-        showBox("pinBox");
-      } else {
-        showBox("loginBox");
-      }
-    }
+          <div class="grid-3" style="margin-top:10px; text-align:center;">
+            <button class="pill-btn pill-active" id="stockFilterAll" onclick="setStockFilter('ALL')">Products: <span id="cntProd">0</span></button>
+            <button class="pill-btn" id="stockFilterLow" onclick="setStockFilter('LOW')">Need to Buy: <span id="cntLow">0</span></button>
+            <button class="pill-btn" id="stockFilterOut" onclick="setStockFilter('OUT')">Out: <span id="cntOut">0</span></button>
+          </div>
 
-    async function sendOtp() {
-      const email = document.getElementById("resetEmail").value.trim().toLowerCase();
-      if (!email) return setMsg("resetMsg", "Pehle apni Gmail ID dalein.", true);
+          <input type="text" id="stockSearch" oninput="renderStocks()" placeholder="Search product name (e.g. Frame)..." />
+          <div id="stockMsg" class="msg"></div>
+        </div>
 
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      otpExpiry = Date.now() + 15 * 60 * 1000; // 15 min
+        <div id="addStockModalCard" class="panel hidden" style="border-color:#f5b727;">
+          <h3 style="margin:0 0 8px;">Add Product to Stock</h3>
+          <input type="text" id="stockNameInput" placeholder="Product Name (e.g. Frame, Album, Photo Paper)" />
+          <div class="grid-2">
+            <div>
+              <label class="muted">Quantity</label>
+              <input type="number" id="stockQtyInput" value="1" min="0" oninput="updateStockPreview()" />
+            </div>
+            <div>
+              <label class="muted">Unit Price (₹)</label>
+              <input type="number" id="stockPriceInput" placeholder="0" min="0" oninput="updateStockPreview()" />
+            </div>
+          </div>
+          <div class="muted" style="margin:4px 0 8px;">Total Stock Value: <strong id="stockItemTotalPreview">₹0</strong></div>
+          <div class="grid-2">
+            <button class="btn-dark" onclick="toggleAddStockForm(false)">Cancel</button>
+            <button class="btn-green" onclick="saveStockProduct()">Save</button>
+          </div>
+        </div>
 
-      setMsg("resetMsg", "OTP bheja ja raha hai...");
-      try {
-        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-          email: email,
-          passcode: generatedOtp
-        });
-        document.getElementById("otpStep").classList.remove("hidden");
-        setMsg("resetMsg", "6-digit OTP aapki Gmail par bhej diya gaya hai.");
-      } catch (err) {
-        setMsg("resetMsg", "OTP bhejne mein dikkat aayi. Keys/Internet check karein.", true);
-      }
-    }
+        <div id="stocksListContainer"></div>
+      </section>
 
-    async function confirmReset() {
-      const email = document.getElementById("resetEmail").value.trim().toLowerCase();
-      const enteredOtp = document.getElementById("otpInput").value.trim();
-      const newSecret = document.getElementById("newSecretInput").value.trim();
+      <!-- TAB 4: ORDERS (Pending & Delivered Orders) -->
+      <section id="tab-orders" class="hidden">
+        <div class="header-row">
+          <h2 class="page-title">Order Status</h2>
+          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+        </div>
 
-      if (!enteredOtp || !newSecret) {
-        return setMsg("resetMsg", "OTP aur naya secret dono dalein.", true);
-      }
-      if (Date.now() > otpExpiry) {
-        return setMsg("resetMsg", "OTP expire ho gaya. Dobara OTP bhejein.", true);
-      }
-      if (enteredOtp !== generatedOtp) {
-        return setMsg("resetMsg", "Galat OTP! Sahi 6-digit code dalein.", true);
-      }
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="stat-box" style="background:#fef3c7; color:#111827; border-color:#f59e0b;">
+            <div style="font-size:11px; font-weight:700;">TOTAL ORDER PENDING</div>
+            <div id="pendingOrdersAmount" style="font-size:18px; font-weight:800; margin-top:4px;">₹0</div>
+          </div>
+          <div class="stat-box">
+            <div class="muted" style="font-size:11px; font-weight:700;">NO. OF DELIVERED</div>
+            <div id="deliveredOrdersCount" style="font-size:18px; font-weight:800; margin-top:4px;">0</div>
+            <div class="muted" style="font-size:10px;">CLICK TO VIEW</div>
+          </div>
+        </div>
 
-      generatedOtp = "";
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="display:flex; gap:6px;">
+            <button class="pill-btn pill-active" id="ordTabPending" onclick="setOrderTab('PENDING')">Pending (<span id="cntPending">0</span>)</button>
+            <button class="pill-btn" id="ordTabDelivered" onclick="setOrderTab('DELIVERED')">Delivered (<span id="cntDelivered">0</span>)</button>
+          </div>
+          <button class="btn-sm" onclick="toggleOrderForm(true)">+ Add Order</button>
+        </div>
 
-      if (resetMode === "pin") {
-        if (newSecret.length < 4) return setMsg("resetMsg", "PIN kam se kam 4 digit ka ho.", true);
-        await savePin(email, newSecret);
-        setMsg("resetMsg", "Naya PIN save ho gaya! Ab PIN screen par ja rahe hain...");
-        currentUserEmail = email;
-        localStorage.setItem("app_user_email", email);
-        setTimeout(() => openPinScreen(), 800);
-      } else {
-        if (newSecret.length < 6) return setMsg("resetMsg", "Password kam se kam 6 character ka ho.", true);
-        localStorage.setItem("pass_" + email, newSecret);
-        if (db) {
-          try {
-            await db.collection("users").doc(email).set({ passwordUpdatedAt: Date.now() }, { merge: true });
-          } catch (e) {}
-        }
-        setMsg("resetMsg", "Naya Password save ho gaya! Ab login karein.");
-        document.getElementById("loginEmail").value = email;
-        setTimeout(() => showBox("loginBox"), 800);
-      }
-    }
+        <div id="addOrderCard" class="panel hidden" style="border-color:#f5b727;">
+          <div class="row-between">
+            <strong id="orderDateTitle">NEW ORDER</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-green btn-sm" onclick="saveOrderItem()">💾 Save</button>
+              <button class="btn-dark btn-sm" onclick="toggleOrderForm(false)">✕ Close</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="text" id="orderNameInput" placeholder="Name of Order (Optional)" />
+            <label class="btn-amber btn-sm" style="display:flex; align-items:center; justify-content:center; width:100%; cursor:pointer;">
+              ⬆ Upload Receipt
+              <input type="file" id="orderReceiptFile" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
+            </label>
+          </div>
+          <div id="receiptPreviewName" class="muted"></div>
+          <div class="grid-3">
+            <input type="number" id="orderTotalInput" placeholder="Total (₹)" oninput="updateOrderDuePreview()" />
+            <input type="number" id="orderPayInput" placeholder="Pay (₹)" oninput="updateOrderDuePreview()" />
+            <div class="stat-box" style="margin:6px 0; padding:8px;">
+              <div class="muted" style="font-size:10px;">Due (Auto)</div>
+              <div id="orderDuePreview" style="font-weight:700; color:#fbbf24;">₹0</div>
+            </div>
+          </div>
+          <div id="orderMsg" class="msg"></div>
+        </div>
 
-    function logoutUser() {
-      currentUserEmail = "";
-      localStorage.removeItem("app_user_email");
-      showBox("loginBox");
-    }
+        <div id="ordersListContainer"></div>
+      </section>
 
-    // --- STARTUP ---
-    if (currentUserEmail) {
-      openPinScreen();
-    } else {
-      showBox("loginBox");
-    }
-  </script>
-</body>
-</html>
+      <!-- TAB 5: EARNINGS (Total Earning & Breakdown) -->
+      <section id="tab-earnings" class="hidden">
+        <div class="header-row">
+          <h2 class="page-title">Total Earning</h2>
