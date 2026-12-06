@@ -163,7 +163,7 @@
       gap: 2px;
     }
     .stock-stat-pill .st-lbl { font-size: 11px; font-weight: 600; opacity: 0.85; }
-    .stock-stat-pill .st-num { font-size: 18px; font-weight: 800; line-height: 1.15; }
+    .stock-stat-pill .st-num { font-size: 19px; font-weight: 800; line-height: 1.15; }
     .stock-stat-pill.pill-active { background: #f5b727; color: #111827; border-color: #f5b727; }
     .bill-row {
       display: grid;
@@ -221,13 +221,13 @@
         <div class="app-icon">₹</div>
         <h2 class="center" style="margin:0;">Welcome to ShopLedger</h2>
         <p class="center sub">
-          Sign in with Google or Email via Supabase, or continue as Guest to manage records, stocks, orders, and earnings.
+          Sign in with your Email & Password, Google (Supabase), or continue as Guest to manage records, stocks, orders, and earnings.
         </p>
 
         <div class="feat-list">
-          <div class="feat-item">🔐 Supabase Auth (Google & Email/Password)</div>
+          <div class="feat-item">🔐 Supabase Auth + EmailJS OTP Password & PIN Reset</div>
           <div class="feat-item">🗑️ Delete option in Records, Stocks, Orders & Earnings</div>
-          <div class="feat-item">📊 Excel-style grid PDF reports & instant order status</div>
+          <div class="feat-item">📄 Excel-grid PDF downloads for Records, Stocks & Orders</div>
         </div>
 
         <button class="btn-amber" onclick="signInWithSupabaseGoogle()">→ Sign in with Google (Supabase)</button>
@@ -404,9 +404,12 @@
           <div class="row-between">
             <div>
               <div class="muted">STOCKS INVENTORY</div>
-              <div id="stockTotalValue" style="font-size:22px; font-weight:800; color:#f5b727; margin-top:2px;">Total Value: ₹0</div>
+              <div id="stockTotalValue" style="font-size:21px; font-weight:800; color:#f5b727; margin-top:2px;">Total Value: ₹0</div>
             </div>
-            <button class="btn-sm" onclick="toggleAddStockForm(true)">+ Add Product</button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              <button class="btn-green btn-sm" onclick="downloadStocksPdf()">Download Stock PDF</button>
+              <button class="btn-sm" onclick="toggleAddStockForm(true)">+ Add Product</button>
+            </div>
           </div>
 
           <div class="grid-3" style="margin-top:12px;">
@@ -472,13 +475,19 @@
           </div>
         </div>
 
-        <div class="row-between" style="margin-bottom:10px;">
+        <div class="row-between" style="margin-bottom:8px; flex-wrap:wrap;">
           <div style="display:flex; gap:6px;">
             <button class="pill-btn pill-active" id="ordTabPending" onclick="setOrderTab('PENDING')">Pending (<span id="cntPending">0</span>)</button>
             <button class="pill-btn" id="ordTabDelivered" onclick="setOrderTab('DELIVERED')">Delivered (<span id="cntDelivered">0</span>)</button>
           </div>
-          <button class="btn-sm" onclick="toggleOrderForm(true)">+ Add Order</button>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn-green btn-sm" id="btnDownloadAllPending" onclick="downloadAllPendingOrdersPdf()">Download All Pending PDF</button>
+            <button class="btn-green btn-sm hidden" id="btnDownloadAllDelivered" onclick="downloadAllDeliveredOrdersPdf()">Download All Delivered PDF</button>
+            <button class="btn-sm" onclick="toggleOrderForm(true)">+ Add Order</button>
+          </div>
         </div>
+
+        <div id="ordersListMsg" class="msg"></div>
 
         <!-- Add / Edit Order Form -->
         <div id="addOrderCard" class="panel hidden" style="border-color:#f5b727;">
@@ -637,9 +646,9 @@
       emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
     }
 
-    // --- SUPABASE CONFIG ---
+    // --- SUPABASE CONFIG (Lowercase sb_publishable_ prefix fixed) ---
     const SUPABASE_URL = "https://qeielpasuplpdeilctgw.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_Q2FMk3_DFRlMBUrJH7NzeQ_CZAJ43PR";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Q2FMk3_DFRlMBUrJH7NzeQ_CZAJ43PR";
     let sbClient = null;
     try {
       if (window.supabase && typeof window.supabase.createClient === "function") {
@@ -712,11 +721,21 @@
       activateUser("guest", "Guest User");
     }
     async function signInWithSupabaseGoogle() {
-      setMsg("authMsg", "Opening Supabase Google Sign-In...");
+      setMsg("authMsg", "Checking Google login...");
       if (!sbClient || !sbClient.auth) {
-        return setMsg("authMsg", "Supabase auth unavailable. Use Email/Password or Guest.", true);
+        return setMsg("authMsg", "Supabase unavailable. Use Email/Password or Guest.", true);
       }
       try {
+        // Pre-check if Google provider is enabled in Supabase so user doesn't hit raw error page
+        const res = await fetch(SUPABASE_URL + "/auth/v1/settings", {
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY }
+        });
+        if (res.ok) {
+          const settings = await res.json();
+          if (settings && settings.external && settings.external.google === false) {
+            return setMsg("authMsg", "Google Provider is OFF in Supabase Dashboard. Enable Google in Supabase Auth > Providers, or use Email & Password below.", true);
+          }
+        }
         const redirectTo = window.location.href.split("#")[0].split("?")[0];
         const { error } = await sbClient.auth.signInWithOAuth({
           provider: "google",
@@ -726,7 +745,7 @@
           setMsg("authMsg", "Google Sign-In error: " + error.message, true);
         }
       } catch (err) {
-        setMsg("authMsg", "Google Sign-In error: " + (err && err.message ? err.message : "Check Supabase Google Provider."), true);
+        setMsg("authMsg", "Enable Google Provider in Supabase Dashboard or login with Email & Password below.", true);
       }
     }
 
@@ -748,18 +767,16 @@
             options: { data: { full_name: name } }
           });
           if (error) {
-            const msgLower = (error.message || "").toLowerCase();
-            if (!msgLower.includes("already registered") && !msgLower.includes("rate limit")) {
-              return setMsg("signupMsg", error.message, true);
-            }
+            console.warn("Supabase signUp info:", error.message);
           }
         } catch (err) {
-          console.warn("Supabase signUp note:", err.message || err);
+          console.warn("Supabase signUp fallback:", err.message || err);
         }
       }
 
       localStorage.setItem("sl_name_" + email, name);
       localStorage.setItem("sl_pass_" + email, pass);
+      setMsg("signupMsg", "");
       activateUser(email, name);
     }
 
@@ -771,6 +788,7 @@
       setMsg("authMsg", "Logging in...");
       let ok = false;
       let resolvedName = localStorage.getItem("sl_name_" + email) || email.split("@")[0];
+      const savedPass = localStorage.getItem("sl_pass_" + email);
 
       if (sbClient && sbClient.auth) {
         try {
@@ -780,22 +798,20 @@
             resolvedName = (data.user.user_metadata && data.user.user_metadata.full_name) || resolvedName;
             localStorage.setItem("sl_name_" + email, resolvedName);
             localStorage.setItem("sl_pass_" + email, pass);
+          } else if (savedPass && savedPass === pass) {
+            ok = true;
           } else if (error) {
-            const savedPass = localStorage.getItem("sl_pass_" + email);
-            if (savedPass && savedPass === pass) ok = true;
-            else return setMsg("authMsg", error.message || "Invalid email or password.", true);
+            return setMsg("authMsg", error.message || "Invalid email or password.", true);
           }
         } catch (err) {
-          const savedPass = localStorage.getItem("sl_pass_" + email);
           if (savedPass && savedPass === pass) ok = true;
-          else return setMsg("authMsg", "Login error: " + (err.message || "Check connection."), true);
+          else return setMsg("authMsg", "Invalid email or password.", true);
         }
-      } else {
-        const savedPass = localStorage.getItem("sl_pass_" + email);
-        if (savedPass && savedPass === pass) ok = true;
+      } else if (savedPass && savedPass === pass) {
+        ok = true;
       }
 
-      if (!ok) return setMsg("authMsg", "Invalid email or password.", true);
+      if (!ok) return setMsg("authMsg", "Account not found or wrong password. Tap Create Account first.", true);
       setMsg("authMsg", "");
       activateUser(email, resolvedName);
     }
@@ -1316,6 +1332,46 @@
         </div>
       `).join("");
     }
+    function downloadStocksPdf() {
+      if (!stockItems.length) {
+        return setMsg("stockMsg", "No stock items to export.", true);
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return setMsg("stockMsg", "PDF library loading, try again.", true);
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text("ShopLedger - Stocks Inventory (Excel Grid)", 14, 16);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("Account: " + (currentUser || "Guest") + " | Date: " + todayLabel(), 14, 23);
+
+      let grandVal = 0;
+      const rows = stockItems.map((s, i) => {
+        const q = Number(s.qty || 0);
+        const p = Number(s.price || 0);
+        const val = q * p;
+        grandVal += val;
+        const status = q === 0 ? "Out of Stock" : (q <= 2 ? "Need to Buy" : "In Stock");
+        return [i + 1, s.name, q, p, val, status];
+      });
+      rows.push(["", "TOTAL STOCK VALUE", "", "", "Rs " + grandVal, ""]);
+
+      drawExcelTable(
+        doc,
+        ["S.No", "Product Name", "Qty", "Unit Price (Rs)", "Total Value (Rs)", "Status"],
+        rows,
+        [15, 58, 18, 30, 34, 27],
+        14,
+        29
+      );
+
+      doc.save("ShopLedger_Stocks_" + Date.now() + ".pdf");
+      setMsg("stockMsg", "Excel-format Stock PDF downloaded.");
+    }
+
     function toggleAddStockForm(show) {
       document.getElementById("addStockModalCard").classList.toggle("hidden", !show);
       if (show) {
@@ -1409,7 +1465,7 @@
           <div class="row-between">
             <div>
               <strong>${esc(s.name)}</strong> — <span style="color:#f5b727;">₹${s.price} / unit</span>
-              <div class="muted">Qty: <strong style="font-size:15px;">${s.qty}</strong> • Value: <strong>₹${Number(s.qty || 0) * Number(s.price || 0)}</strong></div>
+              <div class="muted">Qty: <strong style="font-size:16px;">${s.qty}</strong> • Value: <strong>₹${Number(s.qty || 0) * Number(s.price || 0)}</strong></div>
             </div>
             <div style="display:flex; gap:5px;">
               <button class="btn-dark btn-sm" onclick="adjustStockQty(${s.id}, -1)">-</button>
@@ -1419,6 +1475,105 @@
           </div>
         </div>
       `).join("");
+    }
+    function downloadSingleOrderPdf(id) {
+      const ord = orderItems.find(o => o.id === id);
+      if (!ord) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return setMsg("ordersListMsg", "PDF library loading, try again.", true);
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text("ShopLedger - " + ord.status + " Order Receipt (Excel Grid)", 14, 16);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("Account: " + (currentUser || "Guest") + " | Order Date: " + ord.date, 14, 23);
+
+      drawExcelTable(
+        doc,
+        ["Order Name", "Date", "Status", "Total (Rs)", "Paid (Rs)", "Due (Rs)"],
+        [[ord.name, ord.date, ord.status, ord.total, ord.paid, ord.due]],
+        [44, 28, 26, 28, 28, 28],
+        14,
+        29
+      );
+
+      doc.save("ShopLedger_" + ord.status + "_Order_" + ord.id + ".pdf");
+      setMsg("ordersListMsg", ord.status + " order PDF downloaded (" + ord.name + ").");
+    }
+
+    function downloadAllPendingOrdersPdf() {
+      const list = orderItems.filter(o => o.status !== "DELIVERED");
+      if (!list.length) {
+        return setMsg("ordersListMsg", "No Pending orders to export.", true);
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text("ShopLedger - All Pending Orders (Excel Grid)", 14, 16);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("Account: " + (currentUser || "Guest") + " | Exported: " + todayLabel(), 14, 23);
+
+      let totSum = 0, paidSum = 0, dueSum = 0;
+      const rows = list.map((o, i) => {
+        totSum += Number(o.total || 0);
+        paidSum += Number(o.paid || 0);
+        dueSum += Number(o.due || 0);
+        return [i + 1, o.name, o.date, o.total, o.paid, o.due];
+      });
+      rows.push(["", "TOTAL PENDING", "", "Rs " + totSum, "Rs " + paidSum, "Rs " + dueSum]);
+
+      drawExcelTable(
+        doc,
+        ["S.No", "Order Name", "Date", "Total (Rs)", "Paid (Rs)", "Due (Rs)"],
+        rows,
+        [15, 55, 28, 28, 28, 28],
+        14,
+        29
+      );
+
+      doc.save("ShopLedger_All_Pending_Orders_" + Date.now() + ".pdf");
+      setMsg("ordersListMsg", "All Pending Orders PDF downloaded.");
+    }
+
+    function downloadAllDeliveredOrdersPdf() {
+      const list = orderItems.filter(o => o.status === "DELIVERED");
+      if (!list.length) {
+        return setMsg("ordersListMsg", "No Delivered orders to export.", true);
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text("ShopLedger - All Delivered Orders (Excel Grid)", 14, 16);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("Account: " + (currentUser || "Guest") + " | Exported: " + todayLabel(), 14, 23);
+
+      let totSum = 0;
+      const rows = list.map((o, i) => {
+        totSum += Number(o.total || 0);
+        return [i + 1, o.name, o.date, o.total, "DELIVERED"];
+      });
+      rows.push(["", "TOTAL DELIVERED", "", "Rs " + totSum, ""]);
+
+      drawExcelTable(
+        doc,
+        ["S.No", "Order Name", "Date", "Total (Rs)", "Status"],
+        rows,
+        [16, 66, 34, 34, 32],
+        14,
+        29
+      );
+
+      doc.save("ShopLedger_All_Delivered_Orders_" + Date.now() + ".pdf");
+      setMsg("ordersListMsg", "All Delivered Orders PDF downloaded.");
     }
 
     function toggleOrderForm(show, editOrd = null) {
@@ -1499,14 +1654,11 @@
           ord.due = due;
           ord.receipt = uploadedReceiptName;
           ord.receiptDataUrl = uploadedReceiptDataUrl;
-          // Keep original creation date (ord.date) untouched!
           if (!ord.date) ord.date = todayLabel();
 
           if (ord.status === "DELIVERED" && moveBackToPending) {
             ord.status = "PENDING";
             orderTabMode = "PENDING";
-            document.getElementById("ordTabPending").classList.add("pill-active");
-            document.getElementById("ordTabDelivered").classList.remove("pill-active");
           } else if (ord.status !== "DELIVERED") {
             ord.status = "PENDING";
           }
@@ -1525,8 +1677,6 @@
           status: "PENDING"
         });
         orderTabMode = "PENDING";
-        document.getElementById("ordTabPending").classList.add("pill-active");
-        document.getElementById("ordTabDelivered").classList.remove("pill-active");
       }
 
       persistAllData();
@@ -1565,8 +1715,6 @@
       ord.paid = ord.total;
       ord.due = 0;
       orderTabMode = "DELIVERED";
-      document.getElementById("ordTabPending").classList.remove("pill-active");
-      document.getElementById("ordTabDelivered").classList.add("pill-active");
       persistAllData();
       renderOrders();
       renderEarnings();
@@ -1581,8 +1729,6 @@
 
     function setOrderTab(mode) {
       orderTabMode = mode;
-      document.getElementById("ordTabPending").classList.toggle("pill-active", mode === "PENDING");
-      document.getElementById("ordTabDelivered").classList.toggle("pill-active", mode === "DELIVERED");
       renderOrders();
     }
 
@@ -1600,6 +1746,11 @@
       document.getElementById("deliveredOrdersCount").textContent = deliveredCnt;
       document.getElementById("cntPending").textContent = pendingCnt;
       document.getElementById("cntDelivered").textContent = deliveredCnt;
+
+      document.getElementById("ordTabPending").classList.toggle("pill-active", orderTabMode === "PENDING");
+      document.getElementById("ordTabDelivered").classList.toggle("pill-active", orderTabMode === "DELIVERED");
+      document.getElementById("btnDownloadAllPending").classList.toggle("hidden", orderTabMode !== "PENDING");
+      document.getElementById("btnDownloadAllDelivered").classList.toggle("hidden", orderTabMode !== "DELIVERED");
 
       const list = orderItems.filter(o => o.status === orderTabMode);
       const box = document.getElementById("ordersListContainer");
@@ -1630,12 +1781,12 @@
           <div class="action-btns">
             <button class="btn-blue btn-sm" onclick="viewOrderById(${o.id})">View</button>
             <button class="btn-amber btn-sm" onclick="editOrderById(${o.id})">Edit</button>
+            <button class="btn-green btn-sm" onclick="downloadSingleOrderPdf(${o.id})">PDF</button>
             <button class="btn-red btn-sm" onclick="deleteOrderById(${o.id})">Delete</button>
           </div>
         </div>
       `).join("");
     }
-
     function renderEarnings() {
       let recSum = 0, cashSum = 0, onlineSum = 0;
       savedDayRecords.forEach(r => {
