@@ -17,11 +17,29 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
+    :root {
+      --bg: #05080b;
+      --panel: #0b1116;
+      --card: #0e161d;
+      --border: #1e2b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --input-bg: #0e151b;
+    }
+    body.light-theme {
+      --bg: #eef3f7;
+      --panel: #ffffff;
+      --card: #f4f7fa;
+      --border: #d1dce5;
+      --text: #0f172a;
+      --muted: #475569;
+      --input-bg: #ffffff;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
     body {
       margin: 0;
-      background: #05080b;
-      color: #f3f4f6;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
     }
@@ -45,6 +63,7 @@
     .auth-card {
       width: 100%;
       background: #0a1014;
+      color: #f3f4f6;
       border: 1px solid #1b2830;
       border-radius: 22px;
       padding: 22px 18px;
@@ -63,12 +82,11 @@
       background: #10181e; border: 1px solid #1d2932; border-radius: 12px;
       padding: 10px 12px; font-size: 13px; color: #e5e7eb;
     }
-
     input, select {
       width: 100%;
-      background: #0e151b;
-      color: #f9fafb;
-      border: 1px solid #25333d;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
       margin: 6px 0;
@@ -88,22 +106,23 @@
       color: #081014;
     }
     button:hover { opacity: 0.94; }
-    .btn-dark { background: #162028; color: #f3f4f6; border: 1px solid #293844; }
+    .btn-dark { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-amber { background: #f5b727; color: #111827; }
     .btn-green { background: #10b981; color: #052e16; }
+    .btn-blue { background: #3b82f6; color: #ffffff; }
     .btn-red { background: #ef4444; color: #fff; }
     .btn-link { background: none; color: #60a5fa; padding: 4px 0; text-align: left; font-size: 13px; font-weight: 500; }
-    .btn-sm { width: auto; padding: 7px 11px; margin-top: 0; font-size: 12px; border-radius: 8px; }
+    .btn-sm { width: auto; padding: 6px 10px; margin-top: 0; font-size: 12px; border-radius: 8px; }
 
     .header-row {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 12px;
+      gap: 6px; margin-bottom: 12px;
     }
     .page-title { font-size: 18px; font-weight: 700; margin: 0; }
-    .muted { color: #9ca3af; font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
     .panel {
-      background: #0b1116;
-      border: 1px solid #1b262f;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
@@ -126,59 +145,60 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-box {
-      background: #0e161d;
-      border: 1px solid #1e2b36;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
     }
     .pill-btn {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid #2a3945; background: #121b22; color: #e5e7eb; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
       width: auto; margin-top: 0;
     }
-    .pill-active { background: #e5f3f7; color: #091318; border-color: #e5f3f7; }
+    .pill-active { background: #f5b727; color: #111827; border-color: #f5b727; }
 
     .bill-row {
       display: grid;
-      grid-template-columns: 24px 1.4fr 0.7fr 0.8fr auto;
+      grid-template-columns: 22px 1.35fr 0.65fr 0.85fr auto;
       gap: 6px;
       align-items: center;
-      background: #0e161d;
-      border: 1px solid #1d2933;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 8px;
       margin-top: 6px;
     }
     .bill-row input { margin: 0; padding: 7px 8px; font-size: 12px; }
-    .pay-mini { padding: 6px 8px; font-size: 11px; margin-top: 0; width: auto; border-radius: 7px; }
+    .pay-mini { padding: 6px 7px; font-size: 11px; margin-top: 0; width: auto; border-radius: 7px; }
     .pay-cash { background: #14532d; color: #bbf7d0; }
     .pay-online { background: #1e3a8a; color: #bfdbfe; }
     .pay-active { outline: 2px solid #f5b727; }
 
     .list-item {
-      background: #0e161d;
-      border: 1px solid #1e2b36;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px;
       margin-top: 8px;
     }
+    .action-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .msg { font-size: 12px; margin-top: 8px; color: #34d399; min-height: 16px; }
-    .err { color: #f87171; }
+    .msg { font-size: 12px; margin-top: 8px; color: #10b981; min-height: 16px; }
+    .err { color: #ef4444; }
 
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      background: #090e12;
-      border-top: 1px solid #1b262f;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
       padding: 6px 4px 10px;
       z-index: 30;
     }
     .nav-btn {
-      background: none; color: #9ca3af; width: auto; margin: 0;
+      background: none; color: var(--muted); width: auto; margin: 0;
       padding: 5px 8px; border-radius: 12px; font-size: 11px;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
@@ -200,7 +220,7 @@
         <div class="feat-list">
           <div class="feat-item">☁️ Automatic cloud backup with your Gmail (Firebase)</div>
           <div class="feat-item">📱 Log in on a new phone and get all data back</div>
-          <div class="feat-item">📄 View & download daily PDF records anytime</div>
+          <div class="feat-item">📄 View, edit & download daily PDF records anytime</div>
         </div>
 
         <button class="btn-amber" onclick="signInWithGoogle()">→ Sign in with Google</button>
@@ -232,7 +252,6 @@
         <div id="signupMsg" class="msg"></div>
       </div>
     </div>
-
     <!-- 3. PIN LOCK SCREEN -->
     <div id="pinLockScreen" class="welcome-bg hidden">
       <div class="auth-card">
@@ -274,7 +293,10 @@
             <h2 class="page-title">ShopLedger • New Day</h2>
             <div id="activeUserBanner" class="muted"></div>
           </div>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-dark btn-sm" id="themeToggleBtn" onclick="toggleDayNightTheme()">☀️ Day</button>
+            <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          </div>
         </div>
 
         <div class="hero-sheet">
@@ -290,39 +312,39 @@
           </div>
 
           <div class="grid-3" style="margin-top:10px; font-size:12px; font-weight:700;">
-            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
+            <div style="background:rgba(255,255,255,0.55); padding:6px 8px; border-radius:8px;">
               Cash: <span id="dayCashLabel">₹0</span>
             </div>
-            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
+            <div style="background:rgba(255,255,255,0.55); padding:6px 8px; border-radius:8px;">
               Online: <span id="dayOnlineLabel">₹0</span>
             </div>
-            <div style="background:rgba(255,255,255,0.45); padding:6px 8px; border-radius:8px;">
+            <div style="background:rgba(255,255,255,0.55); padding:6px 8px; border-radius:8px;">
               Rows: <span id="dayRowsLabel">0/20</span>
             </div>
           </div>
 
           <div class="grid-3" style="margin-top:10px; gap:6px;">
             <button class="btn-amber btn-sm" style="width:100%;" onclick="startNewDaySheet()">+ New Day</button>
-            <button class="btn-sm" style="width:100%; background:#1f2937; color:#fff;" onclick="saveDayRecordToPdf()">💾 Save Record</button>
+            <button class="btn-sm" style="width:100%; background:#1f2937; color:#fff;" onclick="saveDayRecordOnly()">💾 Save Record</button>
             <button class="btn-dark btn-sm" style="width:100%;" onclick="switchTab('records')">📁 Records</button>
           </div>
-          <div id="newDayMsg" class="msg" style="color:#064e3b; font-weight:600;"></div>
+          <div id="newDayMsg" class="msg" style="color:#064e3b; font-weight:700;"></div>
         </div>
 
         <div class="panel">
           <div class="row-between">
-            <strong style="font-size:13px;">Billing Items</strong>
+            <strong style="font-size:13px;">Billing Items (Amount is NOT multiplied by Qty)</strong>
             <button class="btn-dark btn-sm" onclick="addBillingRow()">+ Add Row</button>
           </div>
           <div id="billingRowsContainer"></div>
         </div>
       </section>
-
       <!-- TAB 2: RECORDS -->
       <section id="tab-records" class="hidden">
         <div class="header-row">
           <h2 class="page-title">Customer Records</h2>
           <div style="display:flex; gap:6px;">
+            <button class="btn-dark btn-sm" onclick="toggleDayNightTheme()">☀️/🌙</button>
             <button class="btn-sm" onclick="startNewDaySheet(); switchTab('newday');">+ New Day</button>
             <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️</button>
           </div>
@@ -331,12 +353,30 @@
         <div class="panel">
           <div class="row-between">
             <div>
-              <div class="muted">CUSTOMER RECORDS (PDF)</div>
+              <div class="muted">CUSTOMER RECORDS</div>
               <div id="recordsCountLabel" style="font-size:16px; font-weight:700; margin-top:2px;">0 Customer Records</div>
             </div>
-            <button class="btn-green btn-sm" onclick="downloadAllRecordsPdf()">Download PDF</button>
+            <button class="btn-green btn-sm" onclick="downloadAllRecordsPdf()">Download All PDF</button>
           </div>
           <div id="recordsMsg" class="msg"></div>
+        </div>
+
+        <!-- View / Edit Record Box -->
+        <div id="recordDetailBox" class="panel hidden" style="border-color:#3b82f6;">
+          <div class="row-between">
+            <strong id="recordDetailTitle">Record Details</strong>
+            <button class="btn-dark btn-sm" onclick="closeRecordDetailBox()">✕ Close</button>
+          </div>
+          <div id="recordViewContent" style="margin-top:8px;"></div>
+          <div id="recordEditForm" class="hidden" style="margin-top:8px;">
+            <label class="muted">Date</label>
+            <input type="text" id="editRecDateInput" />
+            <div id="editRecItemsContainer"></div>
+            <div class="grid-2" style="margin-top:8px;">
+              <button class="btn-dark" onclick="closeRecordDetailBox()">Cancel</button>
+              <button class="btn-green" onclick="saveEditedRecord()">Save Changes</button>
+            </div>
+          </div>
         </div>
 
         <div id="recordsListContainer"></div>
@@ -346,7 +386,10 @@
       <section id="tab-stocks" class="hidden">
         <div class="header-row">
           <h2 class="page-title">Stocks</h2>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-dark btn-sm" onclick="toggleDayNightTheme()">☀️/🌙</button>
+            <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          </div>
         </div>
 
         <div class="panel">
@@ -381,7 +424,7 @@
               <input type="number" id="stockPriceInput" placeholder="0" min="0" oninput="updateStockPreview()" />
             </div>
           </div>
-          <div class="muted" style="margin:4px 0 8px;">Total Stock Value: <strong id="stockItemTotalPreview">₹0</strong></div>
+          <div class="muted" style="margin:4px 0 8px;">Product Total (Qty × Price): <strong id="stockItemTotalPreview">₹0</strong></div>
           <div class="grid-2">
             <button class="btn-dark" onclick="toggleAddStockForm(false)">Cancel</button>
             <button class="btn-green" onclick="saveStockProduct()">Save</button>
@@ -394,7 +437,10 @@
       <section id="tab-orders" class="hidden">
         <div class="header-row">
           <h2 class="page-title">Order Status</h2>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-dark btn-sm" onclick="toggleDayNightTheme()">☀️/🌙</button>
+            <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          </div>
         </div>
 
         <div class="grid-2" style="margin-bottom:10px;">
@@ -402,7 +448,7 @@
             <div style="font-size:11px; font-weight:700;">TOTAL ORDER PENDING</div>
             <div id="pendingOrdersAmount" style="font-size:18px; font-weight:800; margin-top:4px;">₹0</div>
           </div>
-          <div class="stat-box">
+          <div class="stat-box" onclick="setOrderTab('DELIVERED')" style="cursor:pointer;">
             <div class="muted" style="font-size:11px; font-weight:700;">NO. OF DELIVERED</div>
             <div id="deliveredOrdersCount" style="font-size:18px; font-weight:800; margin-top:4px;">0</div>
             <div class="muted" style="font-size:10px;">CLICK TO VIEW</div>
@@ -417,9 +463,10 @@
           <button class="btn-sm" onclick="toggleOrderForm(true)">+ Add Order</button>
         </div>
 
+        <!-- Add / Edit Order Form -->
         <div id="addOrderCard" class="panel hidden" style="border-color:#f5b727;">
           <div class="row-between">
-            <strong id="orderDateTitle">NEW ORDER</strong>
+            <strong id="orderFormTitle">NEW ORDER</strong>
             <div style="display:flex; gap:6px;">
               <button class="btn-green btn-sm" onclick="saveOrderItem()">💾 Save</button>
               <button class="btn-dark btn-sm" onclick="toggleOrderForm(false)">✕ Close</button>
@@ -444,14 +491,25 @@
           <div id="orderMsg" class="msg"></div>
         </div>
 
+        <!-- View Order Box -->
+        <div id="orderViewBox" class="panel hidden" style="border-color:#3b82f6;">
+          <div class="row-between">
+            <strong>Order Details</strong>
+            <button class="btn-dark btn-sm" onclick="closeOrderViewBox()">✕ Close</button>
+          </div>
+          <div id="orderViewContent" style="margin-top:8px;"></div>
+        </div>
+
         <div id="ordersListContainer"></div>
       </section>
-
       <!-- TAB 5: EARNINGS -->
       <section id="tab-earnings" class="hidden">
         <div class="header-row">
           <h2 class="page-title">Total Earning</h2>
-          <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-dark btn-sm" onclick="toggleDayNightTheme()">☀️/🌙</button>
+            <button class="btn-dark btn-sm" onclick="openSettingsScreen()">⚙️ Settings</button>
+          </div>
         </div>
 
         <div class="hero-earning">
@@ -464,11 +522,11 @@
           <div class="stat-box">
             <div class="muted">Saved Records</div>
             <div id="earnRecCardVal" style="font-size:18px; font-weight:700; margin-top:2px;">₹0</div>
-            <div id="earnPdfCount" class="muted">0 saved PDFs</div>
+            <div id="earnPdfCount" class="muted">0 saved records</div>
           </div>
           <div class="stat-box">
             <div class="muted">Delivered Orders</div>
-            <div id="earnDelCardVal" style="font-size:18px; font-weight:700; color:#34d399; margin-top:2px;">₹0</div>
+            <div id="earnDelCardVal" style="font-size:18px; font-weight:700; color:#10b981; margin-top:2px;">₹0</div>
             <div id="earnDelCount" class="muted">0 delivered</div>
           </div>
         </div>
@@ -477,15 +535,15 @@
           <div class="muted" style="font-size:11px; margin-bottom:8px;">PAYMENT & PENDING BREAKDOWN</div>
           <div class="grid-3">
             <div class="stat-box">
-              <div style="font-size:11px; color:#34d399;">Cash (Records)</div>
+              <div style="font-size:11px; color:#10b981;">Cash (Records)</div>
               <div id="earnCashVal" style="font-weight:700; margin-top:3px;">₹0</div>
             </div>
             <div class="stat-box">
-              <div style="font-size:11px; color:#60a5fa;">Online (Records)</div>
+              <div style="font-size:11px; color:#3b82f6;">Online (Records)</div>
               <div id="earnOnlineVal" style="font-weight:700; margin-top:3px;">₹0</div>
             </div>
             <div class="stat-box">
-              <div style="font-size:11px; color:#fbbf24;">Pending Due</div>
+              <div style="font-size:11px; color:#f59e0b;">Pending Due</div>
               <div id="earnPendingVal" style="font-weight:700; margin-top:3px;">₹0</div>
             </div>
           </div>
@@ -512,6 +570,11 @@
         <div class="panel">
           <div id="settingsAccountInfo" style="font-weight:700;"></div>
           <div class="muted" style="margin-top:2px;">App PIN only locks the app when set here.</div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 6px;">Theme (Day / Night)</h3>
+          <button class="btn-amber" onclick="toggleDayNightTheme()">Switch Day / Night Theme</button>
         </div>
 
         <div class="panel">
@@ -581,11 +644,27 @@
     let stockFilterMode = "ALL";
     let orderTabMode = "PENDING";
     let uploadedReceiptName = "";
+    let uploadedReceiptDataUrl = "";
+    let editingOrderId = null;
+    let editingRecordId = null;
 
     let billingRows = [];
     let savedDayRecords = [];
     let stockItems = [];
     let orderItems = [];
+
+    function applySavedTheme() {
+      const mode = localStorage.getItem("sl_theme") || "dark";
+      document.body.classList.toggle("light-theme", mode === "light");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = mode === "light" ? "🌙 Night" : "☀️ Day";
+    }
+
+    function toggleDayNightTheme() {
+      const next = document.body.classList.contains("light-theme") ? "dark" : "light";
+      localStorage.setItem("sl_theme", next);
+      applySavedTheme();
+    }
 
     function userKey(suffix) {
       return "sl_" + (currentUser || "guest") + "_" + suffix;
@@ -628,13 +707,12 @@
       if (!name || !email || !pass) return setMsg("signupMsg", "Enter Name, Gmail, and Password.", true);
       if (pass.length < 6) return setMsg("signupMsg", "Password must be at least 6 characters.", true);
 
+      setMsg("signupMsg", "Creating account...");
       if (auth) {
         try {
           await auth.createUserWithEmailAndPassword(email, pass);
         } catch (err) {
-          if (err.code !== "auth/email-already-in-use") {
-            return setMsg("signupMsg", err.message || "Signup error.", true);
-          }
+          console.warn("Firebase createUser note:", err.code || err.message);
         }
       }
 
@@ -671,25 +749,44 @@
     }
 
     async function signInWithGoogle() {
+      setMsg("authMsg", "Opening Google Sign-In...");
       if (!auth || !googleProvider) {
-        return setMsg("authMsg", "Firebase Auth not ready.", true);
+        return setMsg("authMsg", "Google sign-in unavailable. Use Email/Password or Guest.", true);
       }
       try {
+        googleProvider.setCustomParameters({ prompt: "select_account" });
         const res = await auth.signInWithPopup(googleProvider);
         const u = res.user;
-        const email = (u.email || "").toLowerCase();
-        const name = u.displayName || email.split("@")[0];
-        if (!email) return;
+        const email = (u && u.email ? u.email : "").toLowerCase();
+        const name = (u && u.displayName) || (email ? email.split("@")[0] : "Google User");
+        if (!email) return setMsg("authMsg", "Could not read Gmail from Google account.", true);
+
         localStorage.setItem("sl_name_" + email, name);
         if (db) {
           try { await db.collection("users").doc(email).set({ name, email, updatedAt: Date.now() }, { merge: true }); } catch (e) {}
         }
         activateUser(email, name);
       } catch (err) {
-        setMsg("authMsg", err.message || "Google sign-in failed.", true);
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          try {
+            await auth.signInWithRedirect(googleProvider);
+            return;
+          } catch (rErr) {}
+        }
+        setMsg("authMsg", "Google Sign-In error: " + (err && err.message ? err.message : "Check Firebase Authorized Domains & Google Provider."), true);
       }
     }
 
+    if (auth) {
+      auth.getRedirectResult().then(res => {
+        if (res && res.user && res.user.email) {
+          const email = res.user.email.toLowerCase();
+          const name = res.user.displayName || email.split("@")[0];
+          localStorage.setItem("sl_name_" + email, name);
+          activateUser(email, name);
+        }
+      }).catch(() => {});
+    }
     function activateUser(userId, displayName) {
       currentUser = userId;
       localStorage.setItem("sl_current_user", userId);
@@ -919,10 +1016,8 @@
     function updateBillingTotalsOnly() {
       let total = 0, cash = 0, online = 0, filled = 0;
       billingRows.forEach(r => {
-        const q = Number(r.qty || 0);
-        const p = Number(r.price || 0);
-        const amt = (q > 0 ? q : 1) * p;
-        if ((r.product && r.product.trim()) || p > 0) {
+        const amt = Number(r.price || 0);
+        if ((r.product && r.product.trim()) || amt > 0 || (r.qty && String(r.qty).trim())) {
           filled++;
           total += amt;
           if (r.mode === "Online") online += amt;
@@ -944,7 +1039,7 @@
           <span class="muted">${idx + 1}</span>
           <input type="text" value="${esc(r.product)}" placeholder="Product" oninput="updateBillingField(${r.id}, 'product', this.value)" />
           <input type="number" value="${esc(r.qty)}" placeholder="Qty" oninput="updateBillingField(${r.id}, 'qty', this.value)" />
-          <input type="number" value="${esc(r.price)}" placeholder="₹0" oninput="updateBillingField(${r.id}, 'price', this.value)" />
+          <input type="number" value="${esc(r.price)}" placeholder="Amt ₹0" oninput="updateBillingField(${r.id}, 'price', this.value)" />
           <div style="display:flex; gap:4px;">
             <button class="pay-mini pay-cash ${r.mode === "Cash" ? "pay-active" : ""}" onclick="setRowPayMode(${r.id}, 'Cash')">Cash</button>
             <button class="pay-mini pay-online ${r.mode === "Online" ? "pay-active" : ""}" onclick="setRowPayMode(${r.id}, 'Online')">Online</button>
@@ -953,15 +1048,14 @@
       `).join("");
     }
 
-    function saveDayRecordToPdf() {
+    function saveDayRecordOnly() {
       let total = 0, cash = 0, online = 0;
       const items = [];
       billingRows.forEach(r => {
-        const p = Number(r.price || 0);
+        const amt = Number(r.price || 0);
         const q = Number(r.qty || 1);
-        const amt = q * p;
-        if ((r.product && r.product.trim()) || p > 0) {
-          items.push({ product: (r.product || "Item").trim(), qty: q, price: p, amt, mode: r.mode || "Cash" });
+        if ((r.product && r.product.trim()) || amt > 0) {
+          items.push({ product: (r.product || "Item").trim(), qty: q, amt, mode: r.mode || "Cash" });
           total += amt;
           if (r.mode === "Online") online += amt;
           else cash += amt;
@@ -969,7 +1063,7 @@
       });
 
       if (!items.length) {
-        return setMsg("newDayMsg", "Enter at least one product/amount before saving.", true);
+        return setMsg("newDayMsg", "Enter at least one product or amount before saving.", true);
       }
 
       const record = {
@@ -984,34 +1078,174 @@
 
       savedDayRecords.unshift(record);
       persistAllData();
-      generateSingleRecordPdf(record);
-      setMsg("newDayMsg", "Saved record & downloaded PDF!");
+      setMsg("newDayMsg", "Saved in Customer Records! Open Records tab to view, edit, or download PDF.");
       renderRecords();
       renderEarnings();
+    }
+    function viewRecordById(id) {
+      const rec = savedDayRecords.find(r => r.id === id);
+      if (!rec) return;
+      editingRecordId = null;
+      document.getElementById("recordDetailBox").classList.remove("hidden");
+      document.getElementById("recordDetailTitle").textContent = "View Record • " + rec.date;
+      document.getElementById("recordEditForm").classList.add("hidden");
+      const viewBox = document.getElementById("recordViewContent");
+      viewBox.classList.remove("hidden");
+      viewBox.innerHTML = `
+        <div class="muted">Created: ${esc(rec.createdAt || rec.date)}</div>
+        <div style="margin:6px 0; font-weight:700;">Total: ₹${rec.total} • Cash: ₹${rec.cash} • Online: ₹${rec.online}</div>
+        ${rec.items.map((it, i) => `
+          <div class="list-item" style="margin-top:6px;">
+            ${i + 1}. <strong>${esc(it.product)}</strong> | Qty: ${it.qty} | Amt: <strong>₹${it.amt}</strong> | ${esc(it.mode)}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function openEditRecordById(id) {
+      const rec = savedDayRecords.find(r => r.id === id);
+      if (!rec) return;
+      editingRecordId = id;
+      document.getElementById("recordDetailBox").classList.remove("hidden");
+      document.getElementById("recordDetailTitle").textContent = "Edit Record • " + rec.date;
+      document.getElementById("recordViewContent").classList.add("hidden");
+      const editForm = document.getElementById("recordEditForm");
+      editForm.classList.remove("hidden");
+      document.getElementById("editRecDateInput").value = rec.date;
+
+      document.getElementById("editRecItemsContainer").innerHTML = rec.items.map((it, idx) => `
+        <div class="list-item" style="margin-top:6px;">
+          <div class="grid-3">
+            <input type="text" class="er-prod" data-idx="${idx}" value="${esc(it.product)}" placeholder="Product" />
+            <input type="number" class="er-qty" data-idx="${idx}" value="${esc(it.qty)}" placeholder="Qty" />
+            <input type="number" class="er-amt" data-idx="${idx}" value="${esc(it.amt)}" placeholder="Amount ₹" />
+          </div>
+          <select class="er-mode" data-idx="${idx}" style="margin-top:4px;">
+            <option value="Cash" ${it.mode === "Cash" ? "selected" : ""}>Cash</option>
+            <option value="Online" ${it.mode === "Online" ? "selected" : ""}>Online</option>
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function saveEditedRecord() {
+      const rec = savedDayRecords.find(r => r.id === editingRecordId);
+      if (!rec) return;
+
+      const prods = Array.from(document.querySelectorAll(".er-prod"));
+      const qtys = Array.from(document.querySelectorAll(".er-qty"));
+      const amts = Array.from(document.querySelectorAll(".er-amt"));
+      const modes = Array.from(document.querySelectorAll(".er-mode"));
+
+      let total = 0, cash = 0, online = 0;
+      const updatedItems = [];
+
+      prods.forEach((pEl, i) => {
+        const amt = Number(amts[i].value || 0);
+        const q = Number(qtys[i].value || 1);
+        const mode = modes[i].value || "Cash";
+        updatedItems.push({
+          product: (pEl.value || "Item").trim(),
+          qty: q,
+          amt,
+          mode
+        });
+        total += amt;
+        if (mode === "Online") online += amt;
+        else cash += amt;
+      });
+
+      rec.date = document.getElementById("editRecDateInput").value.trim() || rec.date;
+      rec.items = updatedItems;
+      rec.total = total;
+      rec.cash = cash;
+      rec.online = online;
+
+      persistAllData();
+      closeRecordDetailBox();
+      setMsg("recordsMsg", "Record updated.");
+      renderRecords();
+      renderEarnings();
+    }
+
+    function closeRecordDetailBox() {
+      editingRecordId = null;
+      document.getElementById("recordDetailBox").classList.add("hidden");
     }
 
     function downloadRecordById(id) {
       const rec = savedDayRecords.find(r => r.id === id);
       if (!rec) return;
       generateSingleRecordPdf(rec);
+      setMsg("recordsMsg", "Excel-format PDF downloaded for " + rec.date + ".");
+    }
+
+    function drawExcelTable(doc, headers, rows, colWidths, startX, startY) {
+      const rowH = 8;
+      let y = startY;
+
+      function drawRow(cells, isHeader) {
+        if (y + rowH > 278) {
+          doc.addPage();
+          y = 18;
+        }
+        let x = startX;
+        cells.forEach((txt, idx) => {
+          const w = colWidths[idx];
+          doc.setFillColor(isHeader ? 225 : 255, isHeader ? 238 : 255, isHeader ? 245 : 255);
+          doc.setDrawColor(120, 130, 140);
+          doc.rect(x, y, w, rowH, isHeader ? "FD" : "S");
+          doc.setFont("helvetica", isHeader ? "bold" : "normal");
+          doc.setFontSize(9);
+          doc.text(String(txt), x + 2, y + 5.3, { maxWidth: w - 4 });
+          x += w;
+        });
+        y += rowH;
+      }
+
+      drawRow(headers, true);
+      rows.forEach(r => drawRow(r, false));
+      return y;
     }
 
     function generateSingleRecordPdf(rec) {
-      if (!window.jspdf || !window.jspdf.jsPDF) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return setMsg("recordsMsg", "PDF library loading, try again in a second.", true);
+      }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      doc.setFontSize(16);
-      doc.text("ShopLedger - Daily Record", 14, 18);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text("ShopLedger - Customer Record (Sheet)", 14, 16);
+      doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      doc.text("Account: " + (currentUser || "Guest"), 14, 26);
-      doc.text("Date: " + rec.date + " (" + rec.createdAt + ")", 14, 32);
-      doc.text("Total: Rs " + rec.total + " | Cash: Rs " + rec.cash + " | Online: Rs " + rec.online, 14, 38);
+      doc.text("Account: " + (currentUser || "Guest") + " | Date: " + rec.date, 14, 23);
 
-      let y = 48;
-      rec.items.forEach((it, i) => {
-        doc.text(`${i + 1}. ${it.product} | Qty: ${it.qty} | Rs ${it.amt} | ${it.mode}`, 14, y);
-        y += 8;
-      });
+      drawExcelTable(
+        doc,
+        ["Date", "Total (Rs)", "Cash (Rs)", "Online (Rs)"],
+        [[rec.date, rec.total, rec.cash, rec.online]],
+        [45, 45, 45, 45],
+        14,
+        28
+      );
+
+      const itemRows = rec.items.map((it, i) => [
+        i + 1,
+        it.product,
+        it.qty,
+        it.amt,
+        it.mode
+      ]);
+
+      drawExcelTable(
+        doc,
+        ["S.No", "Product", "Qty", "Amount (Rs)", "Mode"],
+        itemRows,
+        [16, 74, 22, 36, 32],
+        14,
+        42
+      );
 
       doc.save("ShopLedger_Record_" + rec.id + ".pdf");
     }
@@ -1023,19 +1257,33 @@
       if (!window.jspdf || !window.jspdf.jsPDF) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      doc.setFontSize(16);
-      doc.text("ShopLedger - All Customer Records", 14, 18);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      doc.text("ShopLedger - All Customer Records (Sheet)", 14, 16);
+      doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      doc.text("Account: " + (currentUser || "Guest") + " | Exported: " + new Date().toLocaleString("en-IN"), 14, 26);
+      doc.text("Account: " + (currentUser || "Guest"), 14, 23);
 
-      let y = 38;
-      savedDayRecords.forEach((r, idx) => {
-        if (y > 270) { doc.addPage(); y = 20; }
-        doc.text(`${idx + 1}. ${r.date} | Total: Rs ${r.total} (Cash: Rs ${r.cash}, Online: Rs ${r.online})`, 14, y);
-        y += 7;
-      });
+      const allRows = savedDayRecords.map((r, idx) => [
+        idx + 1,
+        r.date,
+        r.total,
+        r.cash,
+        r.online,
+        r.items.length
+      ]);
+
+      drawExcelTable(
+        doc,
+        ["S.No", "Date", "Total (Rs)", "Cash (Rs)", "Online (Rs)", "Items"],
+        allRows,
+        [16, 42, 34, 32, 34, 22],
+        14,
+        29
+      );
+
       doc.save("ShopLedger_All_Records_" + Date.now() + ".pdf");
-      setMsg("recordsMsg", "All records PDF downloaded.");
+      setMsg("recordsMsg", "Excel-format All Records PDF downloaded.");
     }
 
     function renderRecords() {
@@ -1046,7 +1294,7 @@
           <div class="panel center" style="padding:26px 14px;">
             <div style="font-size:28px;">📄</div>
             <h3 style="margin:8px 0 4px;">0 Customer Records</h3>
-            <div class="muted" style="margin-bottom:12px;">Tap + New Day to open the daily customer billing sheet, or save a day record to create your first PDF.</div>
+            <div class="muted" style="margin-bottom:12px;">Tap + New Day and Save Record to store records here, then View, Edit, or Download PDF.</div>
             <button class="btn-sm" onclick="startNewDaySheet(); switchTab('newday');">+ New Day</button>
           </div>`;
         return;
@@ -1056,15 +1304,18 @@
         <div class="list-item">
           <div class="row-between">
             <div>
-              <strong>${esc(r.date)}</strong> — <span style="color:#34d399; font-weight:700;">₹${r.total}</span>
+              <strong>${esc(r.date)}</strong> — <span style="color:#10b981; font-weight:700;">₹${r.total}</span>
               <div class="muted">Cash: ₹${r.cash} • Online: ₹${r.online} • ${r.items.length} items</div>
             </div>
+          </div>
+          <div class="action-btns">
+            <button class="btn-blue btn-sm" onclick="viewRecordById(${r.id})">View</button>
+            <button class="btn-amber btn-sm" onclick="openEditRecordById(${r.id})">Edit</button>
             <button class="btn-green btn-sm" onclick="downloadRecordById(${r.id})">PDF</button>
           </div>
         </div>
       `).join("");
     }
-
     function toggleAddStockForm(show) {
       document.getElementById("addStockModalCard").classList.toggle("hidden", !show);
       if (show) {
@@ -1113,9 +1364,11 @@
     function renderStocks() {
       let totalVal = 0, lowCnt = 0, outCnt = 0;
       stockItems.forEach(s => {
-        totalVal += Number(s.qty || 0) * Number(s.price || 0);
-        if (Number(s.qty || 0) === 0) outCnt++;
-        else if (Number(s.qty || 0) <= 2) lowCnt++;
+        const q = Number(s.qty || 0);
+        const p = Number(s.price || 0);
+        totalVal += q * p;
+        if (q === 0) outCnt++;
+        else if (q <= 2) lowCnt++;
       });
 
       document.getElementById("stockTotalValue").textContent = "Total Value: ₹" + totalVal;
@@ -1149,7 +1402,7 @@
           <div class="row-between">
             <div>
               <strong>${esc(s.name)}</strong> — <span style="color:#f5b727;">₹${s.price} / unit</span>
-              <div class="muted">Qty: <strong>${s.qty}</strong> • Value: ₹${Number(s.qty || 0) * Number(s.price || 0)}</div>
+              <div class="muted">Qty: <strong>${s.qty}</strong> • Value: <strong>₹${Number(s.qty || 0) * Number(s.price || 0)}</strong></div>
             </div>
             <div style="display:flex; gap:6px;">
               <button class="btn-dark btn-sm" onclick="adjustStockQty(${s.id}, -1)">-</button>
@@ -1159,24 +1412,45 @@
         </div>
       `).join("");
     }
-    function toggleOrderForm(show) {
+
+    function toggleOrderForm(show, editOrd = null) {
       document.getElementById("addOrderCard").classList.toggle("hidden", !show);
       if (show) {
-        document.getElementById("orderDateTitle").textContent = "NEW ORDER (" + todayLabel() + ")";
-        document.getElementById("orderNameInput").value = "";
-        document.getElementById("orderTotalInput").value = "";
-        document.getElementById("orderPayInput").value = "";
-        uploadedReceiptName = "";
-        document.getElementById("receiptPreviewName").textContent = "";
+        if (editOrd) {
+          editingOrderId = editOrd.id;
+          document.getElementById("orderFormTitle").textContent = "EDIT ORDER (" + editOrd.date + ")";
+          document.getElementById("orderNameInput").value = editOrd.name;
+          document.getElementById("orderTotalInput").value = editOrd.total;
+          document.getElementById("orderPayInput").value = editOrd.paid;
+          uploadedReceiptName = editOrd.receipt || "";
+          uploadedReceiptDataUrl = editOrd.receiptDataUrl || "";
+        } else {
+          editingOrderId = null;
+          document.getElementById("orderFormTitle").textContent = "NEW ORDER (" + todayLabel() + ")";
+          document.getElementById("orderNameInput").value = "";
+          document.getElementById("orderTotalInput").value = "";
+          document.getElementById("orderPayInput").value = "";
+          uploadedReceiptName = "";
+          uploadedReceiptDataUrl = "";
+        }
+        document.getElementById("receiptPreviewName").textContent = uploadedReceiptName ? "Receipt: " + uploadedReceiptName : "";
         setMsg("orderMsg", "");
         updateOrderDuePreview();
+      } else {
+        editingOrderId = null;
       }
     }
 
     function handleReceiptUpload(ev) {
       const file = ev.target.files && ev.target.files[0];
-      uploadedReceiptName = file ? file.name : "";
-      document.getElementById("receiptPreviewName").textContent = uploadedReceiptName ? "Receipt: " + uploadedReceiptName : "";
+      if (!file) return;
+      uploadedReceiptName = file.name;
+      document.getElementById("receiptPreviewName").textContent = "Receipt: " + uploadedReceiptName;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedReceiptDataUrl = typeof reader.result === "string" ? reader.result : "";
+      };
+      reader.readAsDataURL(file);
     }
 
     function updateOrderDuePreview() {
@@ -1193,21 +1467,58 @@
 
       if (total <= 0) return setMsg("orderMsg", "Enter Total amount.", true);
 
-      orderItems.unshift({
-        id: Date.now(),
-        name,
-        total,
-        paid,
-        due,
-        receipt: uploadedReceiptName,
-        date: todayLabel(),
-        status: due === 0 ? "DELIVERED" : "PENDING"
-      });
+      if (editingOrderId) {
+        const ord = orderItems.find(o => o.id === editingOrderId);
+        if (ord) {
+          ord.name = name;
+          ord.total = total;
+          ord.paid = paid;
+          ord.due = due;
+          ord.receipt = uploadedReceiptName;
+          ord.receiptDataUrl = uploadedReceiptDataUrl;
+          ord.status = due === 0 ? "DELIVERED" : "PENDING";
+        }
+      } else {
+        orderItems.unshift({
+          id: Date.now(),
+          name,
+          total,
+          paid,
+          due,
+          receipt: uploadedReceiptName,
+          receiptDataUrl: uploadedReceiptDataUrl,
+          date: todayLabel(),
+          status: due === 0 ? "DELIVERED" : "PENDING"
+        });
+      }
 
       persistAllData();
       toggleOrderForm(false);
       renderOrders();
       renderEarnings();
+    }
+
+    function viewOrderById(id) {
+      const ord = orderItems.find(o => o.id === id);
+      if (!ord) return;
+      document.getElementById("orderViewBox").classList.remove("hidden");
+      document.getElementById("orderViewContent").innerHTML = `
+        <div><strong>Name:</strong> ${esc(ord.name)}</div>
+        <div class="muted">Date: ${esc(ord.date)} • Status: <strong>${esc(ord.status)}</strong></div>
+        <div style="margin-top:6px;">Total: <strong>₹${ord.total}</strong> • Paid: <strong>₹${ord.paid}</strong> • Due: <strong style="color:#f59e0b;">₹${ord.due}</strong></div>
+        ${ord.receipt ? `<div class="muted" style="margin-top:4px;">Receipt: ${esc(ord.receipt)}</div>` : ""}
+        ${ord.receiptDataUrl ? `<img src="${ord.receiptDataUrl}" alt="Receipt" style="width:100%; max-height:220px; object-fit:contain; margin-top:8px; border-radius:8px;" />` : ""}
+      `;
+    }
+
+    function closeOrderViewBox() {
+      document.getElementById("orderViewBox").classList.add("hidden");
+    }
+
+    function editOrderById(id) {
+      const ord = orderItems.find(o => o.id === id);
+      if (!ord) return;
+      toggleOrderForm(true, ord);
     }
 
     function markOrderDelivered(id) {
@@ -1261,18 +1572,21 @@
           <div class="row-between">
             <div>
               <strong>${esc(o.name)}</strong> — <span class="muted">${esc(o.date)}</span>
-              <div class="muted">Total: ₹${o.total} • Paid: ₹${o.paid} • Due: <strong style="color:#fbbf24;">₹${o.due}</strong></div>
+              <div class="muted">Total: ₹${o.total} • Paid: ₹${o.paid} • Due: <strong style="color:#f59e0b;">₹${o.due}</strong></div>
               ${o.receipt ? `<div class="muted">Receipt: ${esc(o.receipt)}</div>` : ""}
             </div>
             ${o.status === "PENDING"
               ? `<button class="btn-green btn-sm" onclick="markOrderDelivered(${o.id})">Deliver</button>`
-              : `<span style="color:#34d399; font-size:12px; font-weight:700;">Delivered</span>`
+              : `<span style="color:#10b981; font-size:12px; font-weight:700;">Delivered</span>`
             }
+          </div>
+          <div class="action-btns">
+            <button class="btn-blue btn-sm" onclick="viewOrderById(${o.id})">View</button>
+            <button class="btn-amber btn-sm" onclick="editOrderById(${o.id})">Edit</button>
           </div>
         </div>
       `).join("");
     }
-
     function renderEarnings() {
       let recSum = 0, cashSum = 0, onlineSum = 0;
       savedDayRecords.forEach(r => {
@@ -1299,7 +1613,7 @@
       document.getElementById("earnOrdSum").textContent = "₹" + delSum;
 
       document.getElementById("earnRecCardVal").textContent = "₹" + recSum;
-      document.getElementById("earnPdfCount").textContent = savedDayRecords.length + " saved PDFs";
+      document.getElementById("earnPdfCount").textContent = savedDayRecords.length + " saved records";
       document.getElementById("earnDelCardVal").textContent = "₹" + delSum;
       document.getElementById("earnDelCount").textContent = delCnt + " delivered";
 
@@ -1310,7 +1624,7 @@
       document.getElementById("earnRecListCnt").textContent = savedDayRecords.length;
       document.getElementById("earnRecordsList").innerHTML = savedDayRecords.length
         ? savedDayRecords.map(r => `<div class="list-item row-between"><span>${esc(r.date)}</span><strong>₹${r.total}</strong></div>`).join("")
-        : `<div class="muted">No saved Customer Record PDFs yet.</div>`;
+        : `<div class="muted">No saved Customer Records yet.</div>`;
 
       document.getElementById("earnDelListCnt").textContent = deliveredList.length;
       document.getElementById("earnDeliveredList").innerHTML = deliveredList.length
@@ -1331,6 +1645,8 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
+
+    applySavedTheme();
 
     if (currentUser) {
       activateUser(currentUser, localStorage.getItem("sl_name_" + currentUser) || "");
