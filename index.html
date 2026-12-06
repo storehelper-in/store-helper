@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ShopLedger</title>
 
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <!-- EmailJS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-  <!-- Firebase SDK (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <!-- jsPDF for Direct PDF Download -->
+  <!-- jsPDF for Excel-Grid PDF Download -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
@@ -158,6 +156,15 @@
     }
     .pill-active { background: #f5b727; color: #111827; border-color: #f5b727; }
 
+    .stock-stat-pill {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 9px 6px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; width: 100%; margin-top: 0;
+      gap: 2px;
+    }
+    .stock-stat-pill .st-lbl { font-size: 11px; font-weight: 600; opacity: 0.85; }
+    .stock-stat-pill .st-num { font-size: 18px; font-weight: 800; line-height: 1.15; }
+    .stock-stat-pill.pill-active { background: #f5b727; color: #111827; border-color: #f5b727; }
     .bill-row {
       display: grid;
       grid-template-columns: 22px 1.35fr 0.65fr 0.85fr auto;
@@ -208,28 +215,28 @@
 <body>
   <div class="app-shell">
 
-    <!-- 1. WELCOME / LOGIN / CREATE ACCOUNT SCREEN -->
+    <!-- 1. LOGIN / CREATE ACCOUNT SCREEN -->
     <div id="authScreen" class="welcome-bg">
       <div class="auth-card">
         <div class="app-icon">₹</div>
         <h2 class="center" style="margin:0;">Welcome to ShopLedger</h2>
         <p class="center sub">
-          Sign in with your Gmail / Google or continue as Guest so your records, stocks, orders, and earnings work smoothly.
+          Sign in with Google or Email via Supabase, or continue as Guest to manage records, stocks, orders, and earnings.
         </p>
 
         <div class="feat-list">
-          <div class="feat-item">☁️ Automatic cloud backup with your Gmail (Firebase)</div>
-          <div class="feat-item">📱 Log in on a new phone and get all data back</div>
-          <div class="feat-item">📄 View, edit & download daily PDF records anytime</div>
+          <div class="feat-item">🔐 Supabase Auth (Google & Email/Password)</div>
+          <div class="feat-item">🗑️ Delete option in Records, Stocks, Orders & Earnings</div>
+          <div class="feat-item">📊 Excel-style grid PDF reports & instant order status</div>
         </div>
 
-        <button class="btn-amber" onclick="signInWithGoogle()">→ Sign in with Google</button>
-        <button class="btn-dark" onclick="openSignupScreen()">Create Account (Name, Gmail & Password)</button>
+        <button class="btn-amber" onclick="signInWithSupabaseGoogle()">→ Sign in with Google (Supabase)</button>
+        <button class="btn-dark" onclick="openSignupScreen()">Create Account (Name, Email & Password)</button>
         <button class="btn-dark" onclick="continueAsGuest()">Continue as Guest</button>
 
         <div style="margin-top:14px; border-top:1px solid #1b2830; padding-top:12px;">
           <div class="muted" style="margin-bottom:4px;">Login with Email & Password:</div>
-          <input type="email" id="loginEmail" placeholder="Gmail ID" />
+          <input type="email" id="loginEmail" placeholder="Email / Gmail ID" />
           <input type="password" id="loginPassword" placeholder="Password" />
           <button onclick="loginWithEmail()">Login</button>
           <button class="btn-link" onclick="openReset('password')">Forgot Password? Reset via Email OTP</button>
@@ -243,9 +250,9 @@
     <div id="signupScreen" class="welcome-bg hidden">
       <div class="auth-card">
         <h2 style="margin:0 0 6px;">Create Account</h2>
-        <div class="sub">Enter your name, Gmail, and password to create your ShopLedger account.</div>
+        <div class="sub">Enter your name, email, and password to create your ShopLedger account.</div>
         <input type="text" id="regName" placeholder="Your Name / Shop Name" />
-        <input type="email" id="regEmail" placeholder="Gmail ID" />
+        <input type="email" id="regEmail" placeholder="Email / Gmail ID" />
         <input type="password" id="regPassword" placeholder="Create Password (min 6 chars)" />
         <button class="btn-green" onclick="createAccount()">Create Account</button>
         <button class="btn-dark" onclick="showAuthScreen()">Back to Login</button>
@@ -269,12 +276,12 @@
     <div id="resetScreen" class="welcome-bg hidden">
       <div class="auth-card">
         <h2 id="resetTitle" style="margin:0 0 6px;">OTP Verification</h2>
-        <div class="sub">Enter registered Gmail to receive a 6-digit verification code.</div>
-        <input type="email" id="resetEmail" placeholder="Gmail ID" />
+        <div class="sub">Enter registered email to receive a 6-digit verification code.</div>
+        <input type="email" id="resetEmail" placeholder="Email / Gmail ID" />
         <button class="btn-amber" onclick="sendOtpCode()">Send Verification Code</button>
 
         <div id="otpVerifyBox" class="hidden" style="margin-top:10px;">
-          <input type="text" id="otpCodeInput" maxlength="6" placeholder="6-digit code from Gmail" />
+          <input type="text" id="otpCodeInput" maxlength="6" placeholder="6-digit code from Email" />
           <input type="password" id="newSecretInput" placeholder="New Password or New PIN" />
           <button class="btn-green" onclick="verifyAndSaveNewSecret()">Verify & Save</button>
         </div>
@@ -283,6 +290,7 @@
         <div id="resetMsg" class="msg"></div>
       </div>
     </div>
+
     <!-- 5. MAIN APP SHELL -->
     <div id="mainApp" class="hidden">
 
@@ -396,15 +404,24 @@
           <div class="row-between">
             <div>
               <div class="muted">STOCKS INVENTORY</div>
-              <div id="stockTotalValue" style="font-size:20px; font-weight:800; color:#f5b727; margin-top:2px;">Total Value: ₹0</div>
+              <div id="stockTotalValue" style="font-size:22px; font-weight:800; color:#f5b727; margin-top:2px;">Total Value: ₹0</div>
             </div>
             <button class="btn-sm" onclick="toggleAddStockForm(true)">+ Add Product</button>
           </div>
 
-          <div class="grid-3" style="margin-top:10px; text-align:center;">
-            <button class="pill-btn pill-active" id="stockFilterAll" onclick="setStockFilter('ALL')">Products: <span id="cntProd">0</span></button>
-            <button class="pill-btn" id="stockFilterLow" onclick="setStockFilter('LOW')">Need to Buy: <span id="cntLow">0</span></button>
-            <button class="pill-btn" id="stockFilterOut" onclick="setStockFilter('OUT')">Out: <span id="cntOut">0</span></button>
+          <div class="grid-3" style="margin-top:12px;">
+            <button class="stock-stat-pill pill-active" id="stockFilterAll" onclick="setStockFilter('ALL')">
+              <span class="st-lbl">Products</span>
+              <span class="st-num" id="cntProd">0</span>
+            </button>
+            <button class="stock-stat-pill" id="stockFilterLow" onclick="setStockFilter('LOW')">
+              <span class="st-lbl">Need to Buy</span>
+              <span class="st-num" id="cntLow">0</span>
+            </button>
+            <button class="stock-stat-pill" id="stockFilterOut" onclick="setStockFilter('OUT')">
+              <span class="st-lbl">Out</span>
+              <span class="st-num" id="cntOut">0</span>
+            </button>
           </div>
 
           <input type="text" id="stockSearch" oninput="renderStocks()" placeholder="Search product name (e.g. Frame)..." />
@@ -487,6 +504,12 @@
               <div class="muted" style="font-size:10px;">Due (Auto)</div>
               <div id="orderDuePreview" style="font-weight:700; color:#fbbf24;">₹0</div>
             </div>
+          </div>
+          <div id="moveToPendingWrap" class="hidden" style="margin-top:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+              <input type="checkbox" id="moveBackToPendingChk" style="width:auto; margin:0;" />
+              <span>Move back to Pending (keeps original creation date)</span>
+            </label>
           </div>
           <div id="orderMsg" class="msg"></div>
         </div>
@@ -610,31 +633,20 @@
     const EMAILJS_PUBLIC_KEY = "Rn03Zu8AhpdNpNzUW";
     const EMAILJS_SERVICE_ID = "service_au4oqrj";
     const EMAILJS_TEMPLATE_ID = "template_et84un5";
-    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    if (window.emailjs) {
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    }
 
-    // --- FIREBASE CONFIG (shope-ledger) ---
-    const firebaseConfig = {
-      apiKey: "AIzaSyAOUiSEVzaUxILx8qOv2h_AGyusBpSBmEo",
-      authDomain: "shope-ledger.firebaseapp.com",
-      projectId: "shope-ledger",
-      storageBucket: "shope-ledger.firebasestorage.app",
-      messagingSenderId: "533378682351",
-      appId: "1:533378682351:web:10399c567b32ef483bfa1a"
-    };
-
-    let db = null;
-    let auth = null;
-    let googleProvider = null;
-
+    // --- SUPABASE CONFIG ---
+    const SUPABASE_URL = "https://qeielpasuplpdeilctgw.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_Q2FMk3_DFRlMBUrJH7NzeQ_CZAJ43PR";
+    let sbClient = null;
     try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
       }
-      db = firebase.firestore();
-      auth = firebase.auth();
-      googleProvider = new firebase.auth.GoogleAuthProvider();
     } catch (e) {
-      console.warn("Firebase init warning:", e.message);
+      console.warn("Supabase init warning:", e.message);
     }
 
     let currentUser = localStorage.getItem("sl_current_user") || "";
@@ -679,7 +691,8 @@
 
     function hideAllTopScreens() {
       ["authScreen", "signupScreen", "pinLockScreen", "resetScreen", "mainApp"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
       });
     }
 
@@ -698,95 +711,95 @@
     function continueAsGuest() {
       activateUser("guest", "Guest User");
     }
+    async function signInWithSupabaseGoogle() {
+      setMsg("authMsg", "Opening Supabase Google Sign-In...");
+      if (!sbClient || !sbClient.auth) {
+        return setMsg("authMsg", "Supabase auth unavailable. Use Email/Password or Guest.", true);
+      }
+      try {
+        const redirectTo = window.location.href.split("#")[0].split("?")[0];
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo }
+        });
+        if (error) {
+          setMsg("authMsg", "Google Sign-In error: " + error.message, true);
+        }
+      } catch (err) {
+        setMsg("authMsg", "Google Sign-In error: " + (err && err.message ? err.message : "Check Supabase Google Provider."), true);
+      }
+    }
 
     async function createAccount() {
       const name = document.getElementById("regName").value.trim();
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const pass = document.getElementById("regPassword").value;
 
-      if (!name || !email || !pass) return setMsg("signupMsg", "Enter Name, Gmail, and Password.", true);
+      if (!name || !email || !pass) return setMsg("signupMsg", "Enter Name, Email, and Password.", true);
       if (pass.length < 6) return setMsg("signupMsg", "Password must be at least 6 characters.", true);
 
       setMsg("signupMsg", "Creating account...");
-      if (auth) {
+
+      if (sbClient && sbClient.auth) {
         try {
-          await auth.createUserWithEmailAndPassword(email, pass);
+          const { error } = await sbClient.auth.signUp({
+            email,
+            password: pass,
+            options: { data: { full_name: name } }
+          });
+          if (error) {
+            const msgLower = (error.message || "").toLowerCase();
+            if (!msgLower.includes("already registered") && !msgLower.includes("rate limit")) {
+              return setMsg("signupMsg", error.message, true);
+            }
+          }
         } catch (err) {
-          console.warn("Firebase createUser note:", err.code || err.message);
+          console.warn("Supabase signUp note:", err.message || err);
         }
       }
 
       localStorage.setItem("sl_name_" + email, name);
       localStorage.setItem("sl_pass_" + email, pass);
-      if (db) {
-        try { await db.collection("users").doc(email).set({ name, email, updatedAt: Date.now() }, { merge: true }); } catch (e) {}
-      }
       activateUser(email, name);
     }
 
     async function loginWithEmail() {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const pass = document.getElementById("loginPassword").value;
-      if (!email || !pass) return setMsg("authMsg", "Enter Gmail and Password.", true);
+      if (!email || !pass) return setMsg("authMsg", "Enter Email and Password.", true);
 
-      const savedPass = localStorage.getItem("sl_pass_" + email);
+      setMsg("authMsg", "Logging in...");
       let ok = false;
+      let resolvedName = localStorage.getItem("sl_name_" + email) || email.split("@")[0];
 
-      if (auth) {
+      if (sbClient && sbClient.auth) {
         try {
-          await auth.signInWithEmailAndPassword(email, pass);
-          ok = true;
-        } catch (e) {
+          const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+          if (!error && data && data.user) {
+            ok = true;
+            resolvedName = (data.user.user_metadata && data.user.user_metadata.full_name) || resolvedName;
+            localStorage.setItem("sl_name_" + email, resolvedName);
+            localStorage.setItem("sl_pass_" + email, pass);
+          } else if (error) {
+            const savedPass = localStorage.getItem("sl_pass_" + email);
+            if (savedPass && savedPass === pass) ok = true;
+            else return setMsg("authMsg", error.message || "Invalid email or password.", true);
+          }
+        } catch (err) {
+          const savedPass = localStorage.getItem("sl_pass_" + email);
           if (savedPass && savedPass === pass) ok = true;
+          else return setMsg("authMsg", "Login error: " + (err.message || "Check connection."), true);
         }
-      } else if (savedPass && savedPass === pass) {
-        ok = true;
+      } else {
+        const savedPass = localStorage.getItem("sl_pass_" + email);
+        if (savedPass && savedPass === pass) ok = true;
       }
 
       if (!ok) return setMsg("authMsg", "Invalid email or password.", true);
-      const name = localStorage.getItem("sl_name_" + email) || email.split("@")[0];
-      activateUser(email, name);
+      setMsg("authMsg", "");
+      activateUser(email, resolvedName);
     }
 
-    async function signInWithGoogle() {
-      setMsg("authMsg", "Opening Google Sign-In...");
-      if (!auth || !googleProvider) {
-        return setMsg("authMsg", "Google sign-in unavailable. Use Email/Password or Guest.", true);
-      }
-      try {
-        googleProvider.setCustomParameters({ prompt: "select_account" });
-        const res = await auth.signInWithPopup(googleProvider);
-        const u = res.user;
-        const email = (u && u.email ? u.email : "").toLowerCase();
-        const name = (u && u.displayName) || (email ? email.split("@")[0] : "Google User");
-        if (!email) return setMsg("authMsg", "Could not read Gmail from Google account.", true);
-
-        localStorage.setItem("sl_name_" + email, name);
-        if (db) {
-          try { await db.collection("users").doc(email).set({ name, email, updatedAt: Date.now() }, { merge: true }); } catch (e) {}
-        }
-        activateUser(email, name);
-      } catch (err) {
-        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
-          try {
-            await auth.signInWithRedirect(googleProvider);
-            return;
-          } catch (rErr) {}
-        }
-        setMsg("authMsg", "Google Sign-In error: " + (err && err.message ? err.message : "Check Firebase Authorized Domains & Google Provider."), true);
-      }
-    }
-
-    if (auth) {
-      auth.getRedirectResult().then(res => {
-        if (res && res.user && res.user.email) {
-          const email = res.user.email.toLowerCase();
-          const name = res.user.displayName || email.split("@")[0];
-          localStorage.setItem("sl_name_" + email, name);
-          activateUser(email, name);
-        }
-      }).catch(() => {});
-    }
     function activateUser(userId, displayName) {
       currentUser = userId;
       localStorage.setItem("sl_current_user", userId);
@@ -820,7 +833,7 @@
       hideAllTopScreens();
       document.getElementById("mainApp").classList.remove("hidden");
       const label = currentUser === "guest"
-        ? "Guest Mode (Local Storage)"
+        ? "Guest Mode"
         : (localStorage.getItem("sl_name_" + currentUser) || currentUser) + " • " + currentUser;
       document.getElementById("activeUserBanner").textContent = label;
       switchTab("newday");
@@ -830,10 +843,11 @@
     function logoutToAuth() {
       currentUser = "";
       localStorage.removeItem("sl_current_user");
-      if (auth) auth.signOut().catch(() => {});
+      if (sbClient && sbClient.auth) {
+        sbClient.auth.signOut().catch(() => {});
+      }
       showAuthScreen();
     }
-
     function openSettingsScreen() {
       switchTab("settings");
       document.getElementById("settingsAccountInfo").textContent =
@@ -850,25 +864,19 @@
         : "App PIN is OFF (App opens directly without PIN).";
     }
 
-    async function setOrUpdatePin() {
+    function setOrUpdatePin() {
       const pin = document.getElementById("settingsNewPin").value.trim();
       if (pin.length < 4 || pin.length > 6) {
         return setMsg("settingsMsg", "PIN must be 4 to 6 digits.", true);
       }
       localStorage.setItem(userKey("pin"), pin);
-      if (db && currentUser !== "guest") {
-        try { await db.collection("users").doc(currentUser).set({ appPin: pin }, { merge: true }); } catch (e) {}
-      }
       document.getElementById("settingsNewPin").value = "";
       refreshPinBanner();
       setMsg("settingsMsg", "App PIN saved.");
     }
 
-    async function removeAppPin() {
+    function removeAppPin() {
       localStorage.removeItem(userKey("pin"));
-      if (db && currentUser !== "guest") {
-        try { await db.collection("users").doc(currentUser).set({ appPin: "" }, { merge: true }); } catch (e) {}
-      }
       refreshPinBanner();
       setMsg("settingsMsg", "App PIN removed.");
     }
@@ -899,25 +907,26 @@
 
     async function sendOtpCode() {
       const email = document.getElementById("resetEmail").value.trim().toLowerCase();
-      if (!email) return setMsg("resetMsg", "Enter Gmail ID first.", true);
+      if (!email) return setMsg("resetMsg", "Enter Email ID first.", true);
 
       generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
       otpExpiresAt = Date.now() + 15 * 60 * 1000;
-      setMsg("resetMsg", "Sending 6-digit code...");
+      setMsg("resetMsg", "Sending 6-digit code via EmailJS...");
 
       try {
         await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
           email: email,
+          to_email: email,
           passcode: generatedOtp
         });
         document.getElementById("otpVerifyBox").classList.remove("hidden");
-        setMsg("resetMsg", "6-digit code sent to Gmail.");
+        setMsg("resetMsg", "6-digit code sent to Email.");
       } catch (err) {
-        setMsg("resetMsg", "Failed to send OTP. Check EmailJS keys/network.", true);
+        setMsg("resetMsg", "Failed to send OTP. Check EmailJS config/network.", true);
       }
     }
 
-    async function verifyAndSaveNewSecret() {
+    function verifyAndSaveNewSecret() {
       const email = document.getElementById("resetEmail").value.trim().toLowerCase();
       const otp = document.getElementById("otpCodeInput").value.trim();
       const secret = document.getElementById("newSecretInput").value.trim();
@@ -931,17 +940,14 @@
       if (resetPurpose === "pin") {
         if (secret.length < 4 || secret.length > 6) return setMsg("resetMsg", "PIN must be 4–6 digits.", true);
         localStorage.setItem("sl_" + email + "_pin", secret);
-        if (db) {
-          try { await db.collection("users").doc(email).set({ appPin: secret }, { merge: true }); } catch (e) {}
-        }
         setMsg("resetMsg", "New PIN saved!");
-        setTimeout(() => activateUser(email, localStorage.getItem("sl_name_" + email) || email), 500);
+        setTimeout(() => activateUser(email, localStorage.getItem("sl_name_" + email) || email), 400);
       } else {
         if (secret.length < 6) return setMsg("resetMsg", "Password must be at least 6 characters.", true);
         localStorage.setItem("sl_pass_" + email, secret);
         document.getElementById("loginEmail").value = email;
         setMsg("resetMsg", "New Password saved! Please login.");
-        setTimeout(() => showAuthScreen(), 500);
+        setTimeout(() => showAuthScreen(), 400);
       }
     }
     function switchTab(tabName) {
@@ -1078,7 +1084,7 @@
 
       savedDayRecords.unshift(record);
       persistAllData();
-      setMsg("newDayMsg", "Saved in Customer Records! Open Records tab to view, edit, or download PDF.");
+      setMsg("newDayMsg", "Saved in Customer Records!");
       renderRecords();
       renderEarnings();
     }
@@ -1168,16 +1174,18 @@
       renderEarnings();
     }
 
+    function deleteRecordById(id) {
+      savedDayRecords = savedDayRecords.filter(r => r.id !== id);
+      if (editingRecordId === id) closeRecordDetailBox();
+      persistAllData();
+      setMsg("recordsMsg", "Record deleted.");
+      renderRecords();
+      renderEarnings();
+    }
+
     function closeRecordDetailBox() {
       editingRecordId = null;
       document.getElementById("recordDetailBox").classList.add("hidden");
-    }
-
-    function downloadRecordById(id) {
-      const rec = savedDayRecords.find(r => r.id === id);
-      if (!rec) return;
-      generateSingleRecordPdf(rec);
-      setMsg("recordsMsg", "Excel-format PDF downloaded for " + rec.date + ".");
     }
 
     function drawExcelTable(doc, headers, rows, colWidths, startX, startY) {
@@ -1208,15 +1216,17 @@
       return y;
     }
 
-    function generateSingleRecordPdf(rec) {
+    function downloadRecordById(id) {
+      const rec = savedDayRecords.find(r => r.id === id);
+      if (!rec) return;
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        return setMsg("recordsMsg", "PDF library loading, try again in a second.", true);
+        return setMsg("recordsMsg", "PDF library loading, try again.", true);
       }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       doc.setFont("helvetica", "bold");
       doc.setFontSize(15);
-      doc.text("ShopLedger - Customer Record (Sheet)", 14, 16);
+      doc.text("ShopLedger - Customer Record (Excel Grid)", 14, 16);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.text("Account: " + (currentUser || "Guest") + " | Date: " + rec.date, 14, 23);
@@ -1230,14 +1240,7 @@
         28
       );
 
-      const itemRows = rec.items.map((it, i) => [
-        i + 1,
-        it.product,
-        it.qty,
-        it.amt,
-        it.mode
-      ]);
-
+      const itemRows = rec.items.map((it, i) => [i + 1, it.product, it.qty, it.amt, it.mode]);
       drawExcelTable(
         doc,
         ["S.No", "Product", "Qty", "Amount (Rs)", "Mode"],
@@ -1248,6 +1251,7 @@
       );
 
       doc.save("ShopLedger_Record_" + rec.id + ".pdf");
+      setMsg("recordsMsg", "Excel-format PDF downloaded for " + rec.date + ".");
     }
 
     function downloadAllRecordsPdf() {
@@ -1259,18 +1263,13 @@
       const doc = new jsPDF();
       doc.setFont("helvetica", "bold");
       doc.setFontSize(15);
-      doc.text("ShopLedger - All Customer Records (Sheet)", 14, 16);
+      doc.text("ShopLedger - All Customer Records (Excel Grid)", 14, 16);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.text("Account: " + (currentUser || "Guest"), 14, 23);
 
       const allRows = savedDayRecords.map((r, idx) => [
-        idx + 1,
-        r.date,
-        r.total,
-        r.cash,
-        r.online,
-        r.items.length
+        idx + 1, r.date, r.total, r.cash, r.online, r.items.length
       ]);
 
       drawExcelTable(
@@ -1294,7 +1293,7 @@
           <div class="panel center" style="padding:26px 14px;">
             <div style="font-size:28px;">📄</div>
             <h3 style="margin:8px 0 4px;">0 Customer Records</h3>
-            <div class="muted" style="margin-bottom:12px;">Tap + New Day and Save Record to store records here, then View, Edit, or Download PDF.</div>
+            <div class="muted" style="margin-bottom:12px;">Tap + New Day and Save Record to store records here.</div>
             <button class="btn-sm" onclick="startNewDaySheet(); switchTab('newday');">+ New Day</button>
           </div>`;
         return;
@@ -1312,6 +1311,7 @@
             <button class="btn-blue btn-sm" onclick="viewRecordById(${r.id})">View</button>
             <button class="btn-amber btn-sm" onclick="openEditRecordById(${r.id})">Edit</button>
             <button class="btn-green btn-sm" onclick="downloadRecordById(${r.id})">PDF</button>
+            <button class="btn-red btn-sm" onclick="deleteRecordById(${r.id})">Delete</button>
           </div>
         </div>
       `).join("");
@@ -1353,6 +1353,13 @@
       renderStocks();
     }
 
+    function deleteStockById(id) {
+      stockItems = stockItems.filter(s => s.id !== id);
+      persistAllData();
+      setMsg("stockMsg", "Product deleted from stock.");
+      renderStocks();
+    }
+
     function setStockFilter(mode) {
       stockFilterMode = mode;
       document.getElementById("stockFilterAll").classList.toggle("pill-active", mode === "ALL");
@@ -1391,7 +1398,7 @@
           <div class="panel center" style="padding:24px 14px;">
             <div style="font-size:26px;">📦</div>
             <h3 style="margin:8px 0 4px;">No Products in Stock</h3>
-            <div class="muted" style="margin-bottom:12px;">Add items like Frame, Album, or Photo Paper with unit price and quantity.</div>
+            <div class="muted" style="margin-bottom:12px;">Add items with unit price and quantity.</div>
             <button class="btn-sm" onclick="toggleAddStockForm(true)">+ Add Product</button>
           </div>`;
         return;
@@ -1402,11 +1409,12 @@
           <div class="row-between">
             <div>
               <strong>${esc(s.name)}</strong> — <span style="color:#f5b727;">₹${s.price} / unit</span>
-              <div class="muted">Qty: <strong>${s.qty}</strong> • Value: <strong>₹${Number(s.qty || 0) * Number(s.price || 0)}</strong></div>
+              <div class="muted">Qty: <strong style="font-size:15px;">${s.qty}</strong> • Value: <strong>₹${Number(s.qty || 0) * Number(s.price || 0)}</strong></div>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:5px;">
               <button class="btn-dark btn-sm" onclick="adjustStockQty(${s.id}, -1)">-</button>
               <button class="btn-green btn-sm" onclick="adjustStockQty(${s.id}, 1)">+</button>
+              <button class="btn-red btn-sm" onclick="deleteStockById(${s.id})">Delete</button>
             </div>
           </div>
         </div>
@@ -1415,6 +1423,9 @@
 
     function toggleOrderForm(show, editOrd = null) {
       document.getElementById("addOrderCard").classList.toggle("hidden", !show);
+      const moveWrap = document.getElementById("moveToPendingWrap");
+      const moveChk = document.getElementById("moveBackToPendingChk");
+
       if (show) {
         if (editOrd) {
           editingOrderId = editOrd.id;
@@ -1424,6 +1435,13 @@
           document.getElementById("orderPayInput").value = editOrd.paid;
           uploadedReceiptName = editOrd.receipt || "";
           uploadedReceiptDataUrl = editOrd.receiptDataUrl || "";
+          if (editOrd.status === "DELIVERED") {
+            moveWrap.classList.remove("hidden");
+            moveChk.checked = false;
+          } else {
+            moveWrap.classList.add("hidden");
+            moveChk.checked = false;
+          }
         } else {
           editingOrderId = null;
           document.getElementById("orderFormTitle").textContent = "NEW ORDER (" + todayLabel() + ")";
@@ -1432,12 +1450,16 @@
           document.getElementById("orderPayInput").value = "";
           uploadedReceiptName = "";
           uploadedReceiptDataUrl = "";
+          moveWrap.classList.add("hidden");
+          moveChk.checked = false;
         }
         document.getElementById("receiptPreviewName").textContent = uploadedReceiptName ? "Receipt: " + uploadedReceiptName : "";
         setMsg("orderMsg", "");
         updateOrderDuePreview();
       } else {
         editingOrderId = null;
+        moveWrap.classList.add("hidden");
+        if (moveChk) moveChk.checked = false;
       }
     }
 
@@ -1464,6 +1486,7 @@
       const total = Math.max(0, Number(document.getElementById("orderTotalInput").value || 0));
       const paid = Math.max(0, Number(document.getElementById("orderPayInput").value || 0));
       const due = Math.max(0, total - paid);
+      const moveBackToPending = document.getElementById("moveBackToPendingChk").checked;
 
       if (total <= 0) return setMsg("orderMsg", "Enter Total amount.", true);
 
@@ -1476,9 +1499,20 @@
           ord.due = due;
           ord.receipt = uploadedReceiptName;
           ord.receiptDataUrl = uploadedReceiptDataUrl;
-          ord.status = due === 0 ? "DELIVERED" : "PENDING";
+          // Keep original creation date (ord.date) untouched!
+          if (!ord.date) ord.date = todayLabel();
+
+          if (ord.status === "DELIVERED" && moveBackToPending) {
+            ord.status = "PENDING";
+            orderTabMode = "PENDING";
+            document.getElementById("ordTabPending").classList.add("pill-active");
+            document.getElementById("ordTabDelivered").classList.remove("pill-active");
+          } else if (ord.status !== "DELIVERED") {
+            ord.status = "PENDING";
+          }
         }
       } else {
+        const createdDate = todayLabel();
         orderItems.unshift({
           id: Date.now(),
           name,
@@ -1487,9 +1521,12 @@
           due,
           receipt: uploadedReceiptName,
           receiptDataUrl: uploadedReceiptDataUrl,
-          date: todayLabel(),
-          status: due === 0 ? "DELIVERED" : "PENDING"
+          date: createdDate,
+          status: "PENDING"
         });
+        orderTabMode = "PENDING";
+        document.getElementById("ordTabPending").classList.add("pill-active");
+        document.getElementById("ordTabDelivered").classList.remove("pill-active");
       }
 
       persistAllData();
@@ -1504,7 +1541,7 @@
       document.getElementById("orderViewBox").classList.remove("hidden");
       document.getElementById("orderViewContent").innerHTML = `
         <div><strong>Name:</strong> ${esc(ord.name)}</div>
-        <div class="muted">Date: ${esc(ord.date)} • Status: <strong>${esc(ord.status)}</strong></div>
+        <div class="muted">Created Date: ${esc(ord.date)} • Status: <strong>${esc(ord.status)}</strong></div>
         <div style="margin-top:6px;">Total: <strong>₹${ord.total}</strong> • Paid: <strong>₹${ord.paid}</strong> • Due: <strong style="color:#f59e0b;">₹${ord.due}</strong></div>
         ${ord.receipt ? `<div class="muted" style="margin-top:4px;">Receipt: ${esc(ord.receipt)}</div>` : ""}
         ${ord.receiptDataUrl ? `<img src="${ord.receiptDataUrl}" alt="Receipt" style="width:100%; max-height:220px; object-fit:contain; margin-top:8px; border-radius:8px;" />` : ""}
@@ -1527,6 +1564,16 @@
       ord.status = "DELIVERED";
       ord.paid = ord.total;
       ord.due = 0;
+      orderTabMode = "DELIVERED";
+      document.getElementById("ordTabPending").classList.remove("pill-active");
+      document.getElementById("ordTabDelivered").classList.add("pill-active");
+      persistAllData();
+      renderOrders();
+      renderEarnings();
+    }
+
+    function deleteOrderById(id) {
+      orderItems = orderItems.filter(o => o.id !== id);
       persistAllData();
       renderOrders();
       renderEarnings();
@@ -1562,7 +1609,7 @@
           <div class="panel center" style="padding:24px 14px;">
             <div style="font-size:26px;">🚚</div>
             <h3 style="margin:8px 0 4px;">${orderTabMode === "PENDING" ? "No Pending Orders" : "No Delivered Orders"}</h3>
-            <div class="muted">Tap "Add Order" to create a new order with receipt photo.</div>
+            <div class="muted">Tap "Add Order" to create a new order.</div>
           </div>`;
         return;
       }
@@ -1583,10 +1630,12 @@
           <div class="action-btns">
             <button class="btn-blue btn-sm" onclick="viewOrderById(${o.id})">View</button>
             <button class="btn-amber btn-sm" onclick="editOrderById(${o.id})">Edit</button>
+            <button class="btn-red btn-sm" onclick="deleteOrderById(${o.id})">Delete</button>
           </div>
         </div>
       `).join("");
     }
+
     function renderEarnings() {
       let recSum = 0, cashSum = 0, onlineSum = 0;
       savedDayRecords.forEach(r => {
@@ -1623,12 +1672,22 @@
 
       document.getElementById("earnRecListCnt").textContent = savedDayRecords.length;
       document.getElementById("earnRecordsList").innerHTML = savedDayRecords.length
-        ? savedDayRecords.map(r => `<div class="list-item row-between"><span>${esc(r.date)}</span><strong>₹${r.total}</strong></div>`).join("")
+        ? savedDayRecords.map(r => `
+            <div class="list-item row-between">
+              <span>${esc(r.date)} — <strong>₹${r.total}</strong></span>
+              <button class="btn-red btn-sm" onclick="deleteRecordById(${r.id})">Delete</button>
+            </div>
+          `).join("")
         : `<div class="muted">No saved Customer Records yet.</div>`;
 
       document.getElementById("earnDelListCnt").textContent = deliveredList.length;
       document.getElementById("earnDeliveredList").innerHTML = deliveredList.length
-        ? deliveredList.map(o => `<div class="list-item row-between"><span>${esc(o.name)} (${esc(o.date)})</span><strong>₹${o.total}</strong></div>`).join("")
+        ? deliveredList.map(o => `
+            <div class="list-item row-between">
+              <span>${esc(o.name)} (${esc(o.date)}) — <strong>₹${o.total}</strong></span>
+              <button class="btn-red btn-sm" onclick="deleteOrderById(${o.id})">Delete</button>
+            </div>
+          `).join("")
         : `<div class="muted">No delivered orders yet.</div>`;
     }
 
@@ -1648,11 +1707,27 @@
 
     applySavedTheme();
 
-    if (currentUser) {
-      activateUser(currentUser, localStorage.getItem("sl_name_" + currentUser) || "");
-    } else {
-      showAuthScreen();
+    async function initAppSession() {
+      if (sbClient && sbClient.auth) {
+        try {
+          const { data } = await sbClient.auth.getSession();
+          if (data && data.session && data.session.user && data.session.user.email) {
+            const email = data.session.user.email.toLowerCase();
+            const name = (data.session.user.user_metadata && (data.session.user.user_metadata.full_name || data.session.user.user_metadata.name)) || email.split("@")[0];
+            activateUser(email, name);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (currentUser) {
+        activateUser(currentUser, localStorage.getItem("sl_name_" + currentUser) || "");
+      } else {
+        showAuthScreen();
+      }
     }
+
+    initAppSession();
   </script>
 </body>
 </html>
