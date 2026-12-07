@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "storehelper-in.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Shopledger",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}
